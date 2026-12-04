@@ -139,6 +139,11 @@ input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-
     <input id="tm" type="time">
     <div class="qk" id="qk"><button data-q="0">ตอนนี้</button><button data-q="1">+1 นาที</button><button data-q="2">+2 นาที</button><button data-q="5">+5 นาที</button></div>
   </section>
+  <section class="card">
+    <h2 class="ct">4 · เลขไมล์ <span class="note">ไม่บังคับ</span></h2>
+    <input id="odo" type="number" inputmode="numeric" min="0" step="1" placeholder="เช่น 12345">
+    <p class="note" id="odoHint" style="margin:6px 0 0"></p>
+  </section>
   <button class="go" id="goBtn">⚡ เริ่มชาร์จ</button>
 </main>
 
@@ -184,6 +189,10 @@ input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-
 .hb .nm{font-weight:600;font-size:15px}.hb .vl{font-weight:700;white-space:nowrap}
 .hb .tr{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.hb .tr i{display:block;height:100%;border-radius:6px}
 .hb .sb{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.hb .rl{grid-column:1/-1;font-size:13px;background:var(--soft);border-radius:10px;padding:6px 10px}
+.hb .rl b{color:var(--ink)}.cov{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;margin-left:4px}
+.cov.g{background:#dff5e7;color:#16733d}.cov.y{background:#fff3cc;color:#7a5600}.cov.n{background:var(--soft);color:var(--mut)}
+.warn{color:#a15c00}
 </style>
 <main class="page" id="p-sum">
   <h1>สรุปการใช้ไฟ</h1>
@@ -279,7 +288,7 @@ const PL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const DEF={cars:[{id:'c1',name:'Aion V',cap:62.3,ac:6.6,dc:'',rng:500}],places:[{id:'p1',name:'บ้าน',type:'ac',price:4,kw:'',volt:230}],volt:230,years:[]};
 let M=structuredClone(DEF),H={},IMG={},key=null,mainRef=null,subs=[];
-const L={carId:'c1',placeId:'p1',preset:'w32',startMode:'pct',timeMode:'start',sPct:76,sKm:380,tPct:90,tm:'19:00',rg:'month',from:'',to:'',fcar:'all'};
+const L={carId:'c1',placeId:'p1',preset:'w32',startMode:'pct',timeMode:'start',sPct:76,sKm:380,tPct:90,tm:'19:00',rg:'month',from:'',to:'',fcar:'all',byCar:{},odo:''};
 let ls=null;try{ls=window.localStorage}catch(e){}
 try{Object.assign(L,JSON.parse(ls?.getItem('jpev')||'{}'))}catch(e){}
 try{IMG=JSON.parse(ls?.getItem('jpev_img')||'{}')}catch(e){}
@@ -326,7 +335,8 @@ function renderCharge(){
  if(!cars().some(c=>c.id===L.carId))L.carId=cars()[0].id;
  if(!places().some(p=>p.id===L.placeId))L.placeId=places()[0].id;
  const A=document.activeElement,set=(id,v)=>{if(A!==$(id))$(id).value=v??''};
- set('sPct',L.sPct);set('sKm',L.sKm);set('tPct',L.tPct);set('tm',L.tm);
+ set('sPct',L.sPct);set('sKm',L.sKm);set('tPct',L.tPct);set('tm',L.tm);if(!L.odo){const o0=lastOdo(L.carId);if(o0)L.odo=String(o0.v)}set('odo',L.odo);
+ {const o=lastOdo(L.carId);$('odoHint').textContent=(o?`ล่าสุด ${o.v.toLocaleString()} km (${thDate(o.d)}) · `:'')+'กรอกทุกครั้งที่ชาร์จ ตัวเลข km/บาทจริงในหน้าสรุปจะแม่นขึ้น'}
  const CV='<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
  const c0=car(),p0=place();
  $('ddCar').innerHTML=`<span class="th">${imgHTML(c0.id,CAR_SVG)}</span><span><small>รถ</small><b>${esc(c0.name)}</b></span>${CV}`;
@@ -359,6 +369,23 @@ function range(){const n=new Date();
  const f=L.from?new Date(L.from).getTime():new Date(n.getFullYear(),n.getMonth(),1).getTime(),t=L.to?new Date(L.to).getTime():Date.now();return[f,Math.max(f,t)]}
 function rngHTML(){return `<div class="chips">${[['month','เดือนนี้'],['last','เดือนก่อน'],['all','ทั้งหมด'],['custom','กำหนดเอง']].map(([k,l])=>`<button class="chip" data-rg="${k}" aria-pressed="${L.rg===k}">${l}</button>`).join('')}</div>`+(L.rg==='custom'?`<div class="cust"><div><label>ตั้งแต่</label><input type="datetime-local" data-rf="from" value="${esc(L.from)}"></div><div><label>ถึง</label><input type="datetime-local" data-rf="to" value="${esc(L.to)}"></div></div>`:'')}
 function inRange(){const [f,t]=range();return allHist().filter(x=>x.st>=f&&x.st<t)}
+function lastOf(id){return allHist().find(x=>x.carId===id)}
+function lastOdo(id){const e=allHist().find(x=>x.carId===id&&x.odo);return e?{v:e.odo,d:new Date(e.st)}:null}
+function switchCar(id){if(id===L.carId)return;L.byCar=L.byCar||{};L.byCar[L.carId]={sPct:L.sPct,tPct:L.tPct,sKm:L.sKm,ts:Date.now()};L.carId=id;applyCarDefaults(id)}
+function applyCarDefaults(id){const e=lastOf(id),b=(L.byCar||{})[id];const eTs=e?(e.created||e.st):0;
+ if(b&&b.ts>eTs){L.sPct=b.sPct;L.tPct=b.tPct;L.sKm=b.sKm}else if(e){L.sPct=e.s;L.tPct=e.t}
+ const o=lastOdo(id);L.odo=o?String(o.v):''}
+function realPairs(carId){const c=M.cars.find(x=>x.id===carId)||{};const cap=num(c.cap,60);
+ const arr=allHist().filter(x=>x.carId===carId).sort((a,b)=>a.st-b.st),out=[];
+ for(let i=1;i<arr.length;i++){const a=arr[i-1],b=arr[i];if(!a.odo||!b.odo)continue;const dist=b.odo-a.odo;if(dist<=0)continue;
+  const used=(a.t-b.s)/100*cap,k100=used/dist*100;out.push({st:b.st,dist,used,k100,ok:k100>=8&&k100<=35,a,b})}
+ return out}
+function realFor(carId,h){const [f,t]=range();const ps=realPairs(carId).filter(p=>p.st>=f&&p.st<t),ok=ps.filter(p=>p.ok);
+ const dist=ok.reduce((s,p)=>s+p.dist,0),used=ok.reduce((s,p)=>s+p.used,0);
+ const c=M.cars.find(x=>x.id===carId)||{},cap=num(c.cap,60);
+ const battK=h.reduce((s,x)=>s+Math.max(0,x.t-x.s)/100*cap,0),cost=h.reduce((s,x)=>s+x.c,0),ppk=battK?cost/battK:0;
+ const withOdo=h.filter(x=>x.odo).length;
+ return{dist,used,k100:dist?used/dist*100:0,bpk:dist?used*ppk/dist:0,bad:ps.length-ok.length,pairs:ok.length,withOdo,n:h.length}}
 const kmOf=x=>x.km!=null?x.km:Math.round(Math.max(0,(x.t-x.s))/100*num((M.cars.find(c=>c.id===x.carId)||{}).rng,400));
 function kpis(h){const c=h.reduce((a,x)=>a+x.c,0),k=h.reduce((a,x)=>a+ +x.kwh,0),km=h.reduce((a,x)=>a+kmOf(x),0);return{c,k,km,n:h.length,bpk:km?c/km:0}}
 /* ---------- render: history ---------- */
@@ -372,12 +399,17 @@ function renderHist(){
  $('hist').innerHTML=h.length?h.map(x=>{const [k,l]=status(x);
   const sub=k==='wait'?`เริ่ม ${hm(new Date(x.st))} · เสร็จ ${hm(new Date(x.en))}`:k==='run'?`เหลือ ${dur((x.en-n)/6e4)} · เสร็จ ${hm(new Date(x.en))}`:`${thDate(new Date(x.st))} · ${hm(new Date(x.st))}–${hm(new Date(x.en))}`;
   const pr=k==='run'?`<div class="prog"><i style="width:${Math.round((n-x.st)/(x.en-x.st)*100)}%"></i></div>`:'';
-  return `<li><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)} ${x.s}→${x.t}%<span class="pill st-${k}">${l}</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}</div><div class="note">${sub}<br>${esc(x.place||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh</div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-del="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
+  return `<li><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)} ${x.s}→${x.t}%<span class="pill st-${k}">${l}</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}</div><div class="note">${sub}<br>${esc(x.place||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh${x.odo?' · ไมล์ '+Number(x.odo).toLocaleString():''}</div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-del="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
 }
 /* ---------- render: summary ---------- */
+function realLine(id,list){const r=realFor(id,list),pc=r.n?Math.round(r.withOdo/r.n*100):0,cls=pc>=90?'g':pc>=50?'y':'n';
+ const cov=`<span class="cov ${cls}">${cls==='g'?'🟢':cls==='y'?'🟡':'⚪'} มีเลขไมล์ ${r.withOdo}/${r.n} รอบ</span>`;
+ const main=r.dist?`ใช้จริง <b>${r.k100.toFixed(1)} kWh/100km</b> · <b>฿${r.bpk.toFixed(2)}/km</b> · ขับ ${Math.round(r.dist).toLocaleString()} km`:'ยังคิดค่าใช้จริงไม่ได้ (ต้องมีเลขไมล์ 2 รอบติดกัน)';
+ return `<div class="rl">${main} ${cov}${r.bad?`<br><span class="warn">⚠ ${r.bad} ช่วงผิดปกติ อาจมีรอบที่ไม่ได้บันทึก (ไม่นำมาเฉลี่ย)</span>`:''}</div>`}
 function renderSum(){
  const h=inRange(),K=kpis(h),[f,t]=range();
- $('ssum').innerHTML=[[baht(K.c),'ค่าไฟรวม'],[K.k.toFixed(1),'kWh'],[K.n,'ครั้ง'],[Math.round(K.km).toLocaleString(),'km ที่ชาร์จเพิ่ม'],[K.bpk?'฿'+K.bpk.toFixed(2):'—','บาท/km'],[K.n?baht(K.c/K.n):'—','เฉลี่ย/ครั้ง']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const RA=[...new Set(h.map(x=>x.carId))].map(id=>realFor(id,h.filter(x=>x.carId===id)));const rd=RA.reduce((s,r)=>s+r.dist,0),rc=RA.reduce((s,r)=>s+r.bpk*r.dist,0);
+ $('ssum').innerHTML=[[baht(K.c),'ค่าไฟรวม'],[K.k.toFixed(1),'kWh'],[K.n,'ครั้ง'],rd?[Math.round(rd).toLocaleString(),'km ขับจริง']:['≈'+Math.round(K.km).toLocaleString(),'km (ประมาณ)'],rd?['฿'+(rc/rd).toFixed(2),'บาท/km จริง']:[K.bpk?'≈฿'+K.bpk.toFixed(2):'—','บาท/km (ประมาณ)'],[K.n?baht(K.c/K.n):'—','เฉลี่ย/ครั้ง']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  const monthly=(t-f)>62*864e5;const buckets=[];
  if(monthly){let d=new Date(f);while(d.getTime()<t){buckets.push({k:d.getFullYear()*100+d.getMonth(),l:TH_M[d.getMonth()]});d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
  else{let d=new Date(f);d.setHours(0,0,0,0);while(d.getTime()<t){buckets.push({k:d.toDateString(),l:String(d.getDate())});d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}}
@@ -391,8 +423,8 @@ function renderSum(){
  $('xl').innerHTML=buckets.map((b,i)=>`<span>${i%every===0?esc(b.l):''}</span>`).join('');
  $('lg').innerHTML=cid.map(id=>{const c=M.cars.find(c=>c.id===id);return `<span><i style="background:${col(id)}"></i>${esc(c?.name||h.find(x=>x.carId===id)?.car)}</span>`}).join('');
  const group=(keyF,nameF)=>{const g={};for(const x of h){const k=keyF(x);(g[k]=g[k]||{name:nameF(x),id:k,list:[]}).list.push(x)}return Object.values(g).map(o=>({...o,...kpis(o.list)})).sort((a,b)=>b.c-a.c)};
- const bars=(arr,colF)=>{const m=Math.max(1,...arr.map(o=>o.c));return arr.length?arr.map(o=>`<div class="hb"><span class="nm">${esc(o.name)}</span><span class="vl">${baht(o.c)}</span><div class="tr"><i style="width:${o.c/m*100}%;background:${colF(o.id)}"></i></div><span class="sb">${o.k.toFixed(1)} kWh · ${o.n} ครั้ง · +${Math.round(o.km)} km${o.bpk?' · ฿'+o.bpk.toFixed(2)+'/km':''}</span></div>`).join(''):'<p class="note">ไม่มีข้อมูลในช่วงนี้</p>'};
- $('byCar').innerHTML=bars(group(x=>x.carId,x=>x.car),col);
+ const bars=(arr,colF,real)=>{const m=Math.max(1,...arr.map(o=>o.c));return arr.length?arr.map(o=>`<div class="hb"><span class="nm">${esc(o.name)}</span><span class="vl">${baht(o.c)}</span><div class="tr"><i style="width:${o.c/m*100}%;background:${colF(o.id)}"></i></div><span class="sb">${o.k.toFixed(1)} kWh · ${o.n} ครั้ง · +${Math.round(o.km)} km${o.bpk?' · ≈฿'+o.bpk.toFixed(2)+'/km':''}</span>${real?realLine(o.id,o.list):''}</div>`).join(''):'<p class="note">ไม่มีข้อมูลในช่วงนี้</p>'};
+ $('byCar').innerHTML=bars(group(x=>x.carId,x=>x.car),col,true)+'<p class="note">km จริง = จากเลขไมล์ · ≈ = ประมาณจาก % แบต × ระยะวิ่งเต็มแบต · ใช้จริงคิดจากคู่รอบที่กรอกไมล์ทั้งสองรอบ</p>';
  $('byPl').innerHTML=bars(group(x=>x.placeId||x.place,x=>x.place||'—'),()=>'#1f4fd8');
 }
 /* ---------- render: cars & places ---------- */
@@ -429,11 +461,12 @@ $('ov').addEventListener('input',e=>{const k=e.target.dataset.ef;if(k&&ED)ED.o[k
 $('ov').addEventListener('change',async e=>{if(e.target.id==='e_file'&&e.target.files[0]&&ED){try{ED.img=await resize(e.target.files[0]);ED.imgChanged=true;drawEdit()}catch(x){sync('อ่านรูปไม่ได้')}}});
 $('ov').addEventListener('click',async e=>{
  if(e.target===$('ov')||e.target.closest('[data-close]')){closeOv();return}
- const pk=e.target.closest('[data-pick]');if(pk){const [k,id]=pk.dataset.pick.split(':');if(k==='car')L.carId=id;else L.placeId=id;closeOv();render();return}
+ const pk=e.target.closest('[data-pick]');if(pk){const [k,id]=pk.dataset.pick.split(':');if(k==='car')switchCar(id);else L.placeId=id;closeOv();render();return}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.et){ED.o.type=t.dataset.et;drawEdit();return}
  if(t.id==='e_cancel'||t.id==='d_no'){closeOv();return}
  if(t.id==='d_yes'){closeOv();logout();return}
+ if(t.id==='g_yes'){closeOv();doGo(pendOdo);return}
  if(t.id==='e_ok'){const o=ED.o;if(!String(o.name||'').trim()){$('e_name').focus();return}
   for(const k of ['cap','ac','dc','rng','price','kw','volt'])if(k in o&&o[k]!=='')o[k]=num(o[k],'');
   const listKey=ED.kind==='car'?'cars':'places',list=structuredClone(M[listKey]),i=list.findIndex(x=>x.id===o.id);
@@ -455,7 +488,7 @@ async function histOp(year,fn){const r=R_('_h_'+year);sync('กำลังบ�
 document.addEventListener('click',e=>{
  if(e.target.closest('#ov'))return;
  const ed=e.target.closest('[data-edit]');if(ed){const [k,id]=ed.dataset.edit.split(':');openEdit(k,id);return}
- const cc=e.target.closest('[data-car]');if(cc){L.carId=cc.dataset.car;render();return}
+ const cc=e.target.closest('[data-car]');if(cc){switchCar(cc.dataset.car);render();return}
  const pl=e.target.closest('[data-pl]');if(pl){L.placeId=pl.dataset.pl;render();return}
  const rg=e.target.closest('[data-rg]');if(rg){L.rg=rg.dataset.rg;if(L.rg==='custom'&&!L.from){const n=new Date();L.from=dtl(new Date(n.getFullYear(),n.getMonth(),1));L.to=dtl(n)}render();return}
  const fc=e.target.closest('[data-fc]');if(fc){L.fcar=fc.dataset.fc;render();return}
@@ -466,11 +499,17 @@ document.addEventListener('click',e=>{
   const id=dl.dataset.del,x=allHist().find(h=>h.id===id);if(x){const y=new Date(x.st).getFullYear();H[y]=(H[y]||[]).filter(h=>h.id!==id);histOp(y,h=>h.filter(z=>z.id!==id))}return}
 });
 document.addEventListener('change',e=>{const rf=e.target.dataset?.rf;if(rf){L[rf]=e.target.value;render()}});
-for(const id of ['sPct','sKm','tPct','tm'])$(id).addEventListener('input',()=>{L[id]=$(id).value;render()});
+for(const id of ['sPct','sKm','tPct','tm','odo'])$(id).addEventListener('input',()=>{L[id]=$(id).value;render()});
 $('modeBtn').onclick=()=>{L.startMode=L.startMode==='pct'?'km':'pct';render()};
 $('tStart').onclick=()=>{L.timeMode='start';render()};$('tEnd').onclick=()=>{L.timeMode='end';render()};
-$('goBtn').onclick=()=>{R=calc();const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,placeId:R.p.id,place:R.p.name,kind:R.p.type==='dc'?'DC':'AC',price:num(R.p.price,0),s:Math.round(R.s),t:Math.round(R.t),n:R.desc,st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),km:Math.round(R.km),c:Math.round(R.cost*100)/100};
- const y=R.st.getFullYear();H[y]=[e,...(H[y]||[])];location.hash='history';histOp(y,h=>[e,...h.filter(x=>x.id!==e.id)])};
+$('goBtn').onclick=()=>{R=calc();const lo=lastOdo(R.c.id),ov=parseInt(L.odo,10),odo=(isFinite(ov)&&ov>0&&!(lo&&ov===lo.v))?ov:null;
+ if(odo&&lo&&odo<lo.v)return askGo(`เลขไมล์ ${odo.toLocaleString()} น้อยกว่ารอบก่อน (${lo.v.toLocaleString()})`,'กรอกผิดหรือเปล่า? ถ้าถูกต้องกดบันทึกต่อได้',odo);
+ if(odo&&lo&&odo-lo.v>1000)return askGo(`ไมล์เพิ่มขึ้น ${(odo-lo.v).toLocaleString()} km จากรอบก่อน`,'มากกว่าปกติ ตรวจเลขอีกครั้ง หรืออาจมีรอบชาร์จที่ไม่ได้บันทึก',odo);
+ doGo(odo)};
+function askGo(t,sub,odo){ED=null;$('sheet').innerHTML=`<div style="text-align:center"><h3>${esc(t)}</h3><p class="note" style="font-size:15px;margin:0 0 18px">${esc(sub)}</p><div class="acts3"><button class="sbtn" id="e_cancel">แก้เลขไมล์</button><button class="pbtn" id="g_yes">บันทึกต่อ</button></div></div>`;$('ov').hidden=false;pendOdo=odo}
+let pendOdo=null;
+function doGo(odo){R=calc();const e={odo,created:Date.now(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,placeId:R.p.id,place:R.p.name,kind:R.p.type==='dc'?'DC':'AC',price:num(R.p.price,0),s:Math.round(R.s),t:Math.round(R.t),n:R.desc,st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),km:Math.round(R.km),c:Math.round(R.cost*100)/100};
+ const y=R.st.getFullYear();H[y]=[e,...(H[y]||[])];location.hash='history';histOp(y,h=>[e,...h.filter(x=>x.id!==e.id)]);L.byCar=L.byCar||{};delete L.byCar[R.c.id];if(odo)L.odo=String(odo)}
 setInterval(()=>{renderHist();renderCharge()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 const PAGES=['charge','history','sum','car'];
