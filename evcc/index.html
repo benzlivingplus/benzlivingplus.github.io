@@ -10,60 +10,75 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: เครื่องมือของครอบครัว กดง่าย อ่านง่ายตอนยืนข้างรถตอนกลางคืน
-   IDEA: หน้าปัดตู้ชาร์จ — 3 หน้า: ชาร์จ / ประวัติ / รถ
-   PICTURE: การ์ดผลลัพธ์สีน้ำเงิน เวลาเสร็จตัวใหญ่ + แถบแบต % เริ่ม→เป้า
-   COLOUR and TYPE: ขาว / น้ำเงิน #1f4fd8; Anuphan
-   LAYOUT: คอลัมน์เดียว, การ์ดทีละเรื่อง, แถบเมนูล่างติดจอ */
-:root{color-scheme:light;--bg:#f2f6ff;--card:#fff;--ink:#0c1a3d;--mut:#5b6b8f;--line:#d9e3f7;--soft:#e8efff;--blue:#1f4fd8}
+/* VOICE: เครื่องมือของครอบครัว กดง่าย อ่านง่ายข้างรถตอนกลางคืน
+   IDEA: หน้าปัดตู้ชาร์จ + สมุดบันทึกไฟของแต่ละคัน — ชาร์จ / ประวัติ / สรุป / รถ & ที่ชาร์จ
+   PICTURE: การ์ดผลลัพธ์สีน้ำเงิน เวลาเสร็จตัวใหญ่ + แถบแบตสองสี (มีอยู่ขาว / ชาร์จเพิ่มเหลือง)
+   COLOUR and TYPE: ขาว / น้ำเงิน #1f4fd8 / เหลืองไฟ #ffc21a เฉพาะส่วนที่ชาร์จเพิ่ม; Anuphan
+   LAYOUT: คอลัมน์เดียว, การ์ดรูปรถและที่ชาร์จกดเลือก, แถบเมนูล่าง 4 ปุ่ม */
+:root{color-scheme:light;--bg:#f2f6ff;--card:#fff;--ink:#0c1a3d;--mut:#5b6b8f;--line:#d9e3f7;--soft:#e8efff;--blue:#1f4fd8;--amp:#ffc21a}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}
 body{margin:0;touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .page{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 24px;display:none}.page.on{display:block}
-h1{font-size:26px;margin:4px 0 14px;line-height:1.2;display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1 small{font-size:13px;font-weight:600;color:var(--blue);background:var(--soft);border-radius:999px;padding:3px 10px}
+h1{font-size:26px;margin:4px 0 14px;line-height:1.2}
+h2.sec{font-size:17px;margin:18px 0 10px;display:flex;justify-content:space-between;align-items:center}
 .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(10,20,60,.06)}
 .ct{font-weight:600;font-size:17px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-input,button{font:inherit;color:inherit}
-input{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
+input,button,select{font:inherit;color:inherit}
+input,select{width:100%;min-height:50px;font-size:17px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card)}
 :focus-visible{outline:3px solid #7fa2ff;outline-offset:2px}
 label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .note{font-size:13px;color:var(--mut)}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:14px}
-.chip{flex:none;min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .sbtn{display:block;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--soft);color:var(--blue);font-weight:600;cursor:pointer}
+.pbtn{display:block;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
+.picks{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px 6px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pk{flex:none;width:118px;scroll-snap-align:start;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:0;overflow:hidden;cursor:pointer;text-align:left}
+.pk .im{aspect-ratio:16/10;background:var(--soft);display:grid;place-items:center;color:var(--blue)}
+.pk .im img{width:100%;height:100%;object-fit:cover;display:block}
+.pk .im svg{width:38%;height:auto;opacity:.7}
+.pk b{display:block;font-size:14px;padding:6px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk span{display:block;font-size:12px;color:var(--mut);padding:0 10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.pk[aria-pressed=true] b{color:var(--blue)}
 .res{background:var(--blue);color:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px}
 .res small{font-size:14px;opacity:.85}
 .big{font-size:clamp(56px,17vw,80px);font-weight:700;line-height:1;margin:4px 0 2px;white-space:nowrap}
 .tag{display:inline-block;font-size:13px;font-weight:600;background:#fff;color:var(--blue);border-radius:8px;padding:1px 8px;vertical-align:middle;margin-left:8px}
 .dur{font-size:17px;opacity:.95}
-.bar{position:relative;height:30px;border-radius:10px;background:rgba(255,255,255,.18);margin:14px 0 6px;overflow:hidden}
+.bar{position:relative;height:34px;border-radius:10px;background:rgba(255,255,255,.16);margin:14px 0 4px;overflow:hidden}
 .bar i{position:absolute;top:0;bottom:0;left:0}
-.bar .s{background:rgba(255,255,255,.45)}.bar .t{background:#fff;transition:width .4s}
-.bar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font-size:14px;color:var(--blue)}
+.bar .t{background:var(--amp);transition:width .4s}.bar .s{background:#fff;transition:width .4s}
+.bar b{position:absolute;top:0;bottom:0;display:flex;align-items:center;font-size:14px;white-space:nowrap}
+.bar .sl{color:var(--blue);left:10px}.bar .tl{color:#1a1400;right:10px}
+.leg{display:flex;gap:14px;font-size:13px;opacity:.9}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
 .mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .mini div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
 .mini b{display:block;font-size:18px;white-space:nowrap}.mini span{font-size:13px;opacity:.85}
-.live{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:10px 14px;margin-bottom:14px;text-decoration:none;color:var(--ink)}
+.live{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:2px solid var(--blue);border-radius:16px;padding:10px 14px;margin-bottom:12px;text-decoration:none;color:var(--ink)}
 .live b{white-space:nowrap;color:var(--blue)}
 </style>
 <main class="page" id="p-charge">
-  <h1>JP EV <small id="carTag"></small></h1>
-  <div class="chips" id="carChips"></div>
+  <h1>JP EV</h1>
   <a class="live" id="live" href="#history" hidden></a>
+  <div class="picks" id="carPick" aria-label="เลือกรถ"></div>
+  <div class="picks" id="plPick" aria-label="เลือกที่ชาร์จ"></div>
   <section class="res" aria-live="polite">
     <small id="hLabel">ชาร์จเสร็จเวลา</small>
     <div class="big" id="hTime">--:--</div>
     <div class="dur" id="hDur">—</div>
-    <div class="bar" aria-hidden="true"><i class="t" id="bT"></i><i class="s" id="bS"></i><b><span id="bSl"></span><span id="bTl"></span></b></div>
+    <div class="bar" aria-hidden="true"><i class="t" id="bT"></i><i class="s" id="bS"></i><b class="sl" id="bSl"></b><b class="tl" id="bTl"></b></div>
+    <div class="leg"><span><i style="background:#fff"></i>มีอยู่</span><span><i style="background:var(--amp)"></i>ชาร์จเพิ่ม <b id="bAdd"></b></span></div>
     <div class="mini" id="mini"></div>
   </section>
 
@@ -73,160 +88,194 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .tile b{display:block;font-size:20px}.tile span{font-size:13px;color:var(--mut)}
 .tile[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}.tile[aria-pressed=true] span{color:#dbe3ff}
 .info{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px;color:var(--mut)}.info b{color:var(--ink)}
-</style>
-  <section class="card">
-    <h2 class="ct">1 · ใช้หัวชาร์จอะไร</h2>
-    <div class="tiles" id="tiles"></div>
-    <div class="info" id="pwrInfo"></div>
-  </section>
-
-<style>
 .sl{margin:6px 0 14px}.sl .h{display:flex;justify-content:space-between;align-items:baseline}
 .sl .v{font-size:28px;font-weight:700}
 .step{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:10px;align-items:center;margin-top:6px}
 .step button{height:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--soft);font-size:22px;cursor:pointer;color:var(--blue)}
 input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-color:var(--blue);height:32px}
 .lnk{border:0;background:var(--soft);color:var(--blue);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:36px}
-</style>
-  <section class="card">
-    <h2 class="ct">2 · แบตเตอรี่ <button class="lnk" id="modeBtn">ใส่เป็น km แทน</button></h2>
-    <div class="sl" id="pctBox">
-      <div class="h"><label for="sPct">ตอนนี้</label><span class="v" id="sPctV"></span></div>
-      <div class="step"><button data-d="sPct:-1" aria-label="ลด">−</button><input id="sPct" type="range" min="0" max="100" value="76"><button data-d="sPct:1" aria-label="เพิ่ม">+</button></div>
-    </div>
-    <div class="sl" id="kmBox" hidden>
-      <div class="h"><label for="sKm">ระยะที่เหลือ (km)</label><span class="v" id="sKmV"></span></div>
-      <div class="step"><button data-d="sKm:-10" aria-label="ลด">−</button><input id="sKm" type="number" inputmode="decimal" min="0" value="380"><button data-d="sKm:10" aria-label="เพิ่ม">+</button></div>
-    </div>
-    <div class="sl">
-      <div class="h"><label for="tPct">ชาร์จถึง</label><span class="v" id="tPctV"></span></div>
-      <div class="step"><button data-d="tPct:-5" aria-label="ลด">−</button><input id="tPct" type="range" min="1" max="100" value="90"><button data-d="tPct:5" aria-label="เพิ่ม">+</button></div>
-    </div>
-  </section>
-
-<style>
 .seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
 .seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--card);font-weight:600;color:var(--blue);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .qk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
 .qk button{min-height:46px;border:0;border-radius:12px;background:var(--soft);color:var(--blue);cursor:pointer;font-weight:600}
 .go{width:100%;min-height:64px;border:0;border-radius:20px;background:var(--blue);color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(31,79,216,.3)}
-.msg{min-height:22px;margin-top:10px;font-size:14px;text-align:center;color:var(--mut)}
 </style>
+  <section class="card">
+    <h2 class="ct" id="chgTitle">1 · หัวชาร์จ</h2>
+    <div class="tiles" id="tiles"></div>
+    <div class="info" id="pwrInfo"></div>
+  </section>
+  <section class="card">
+    <h2 class="ct">2 · แบตเตอรี่ <button class="lnk" id="modeBtn">ใส่เป็น km แทน</button></h2>
+    <div class="sl" id="pctBox">
+      <div class="h"><label for="sPct">ตอนนี้</label><span class="v" id="sPctV"></span></div>
+      <div class="step"><button data-d="sPct:-1" aria-label="ลด">−</button><input id="sPct" type="range" min="0" max="100"><button data-d="sPct:1" aria-label="เพิ่ม">+</button></div>
+    </div>
+    <div class="sl" id="kmBox" hidden>
+      <div class="h"><label for="sKm">ระยะที่เหลือ (km)</label><span class="v" id="sKmV"></span></div>
+      <div class="step"><button data-d="sKm:-10" aria-label="ลด">−</button><input id="sKm" type="number" inputmode="decimal" min="0"><button data-d="sKm:10" aria-label="เพิ่ม">+</button></div>
+    </div>
+    <div class="sl">
+      <div class="h"><label for="tPct">ชาร์จถึง</label><span class="v" id="tPctV"></span></div>
+      <div class="step"><button data-d="tPct:-5" aria-label="ลด">−</button><input id="tPct" type="range" min="1" max="100"><button data-d="tPct:5" aria-label="เพิ่ม">+</button></div>
+    </div>
+  </section>
   <section class="card">
     <h2 class="ct">3 · เวลา</h2>
     <div class="seg" role="group" aria-label="โหมดเวลา"><button id="tStart" aria-pressed="true">เริ่มตอน…</button><button id="tEnd" aria-pressed="false">ให้เสร็จตอน…</button></div>
     <label for="tm" id="tmLbl">เวลาเริ่มชาร์จ</label>
-    <input id="tm" type="time" value="19:00">
+    <input id="tm" type="time">
     <div class="qk" id="qk"><button data-q="0">ตอนนี้</button><button data-q="1">+1 นาที</button><button data-q="2">+2 นาที</button><button data-q="5">+5 นาที</button></div>
   </section>
   <button class="go" id="goBtn">⚡ เริ่มชาร์จ</button>
-  <div class="msg" id="msg" role="status"></div>
 </main>
 
 <style>
+.rng{background:var(--card);border-radius:16px;padding:12px;margin-bottom:12px}
+.rng .chips{margin-bottom:0}
+.cust{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.cust input{font-size:15px;min-height:46px;padding:8px 10px}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .sum div{background:var(--card);border-radius:16px;padding:12px;text-align:center}
-.sum b{display:block;font-size:22px;white-space:nowrap;color:var(--blue)}.sum span{font-size:13px;color:var(--mut)}
+.sum b{display:block;font-size:21px;white-space:nowrap;color:var(--blue)}.sum span{font-size:13px;color:var(--mut)}
 .hist{list-style:none;padding:0;margin:0}
 .hist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .hist li:last-child{border:0}
-.ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:20px}
+.ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:18px;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover}
 .hist .p{font-weight:600}.hist .c{font-weight:700;white-space:nowrap}
 .hist .x{width:40px;height:44px;border:0;background:transparent;color:var(--mut);font-size:22px;cursor:pointer}
-.empty{text-align:center;color:var(--mut);padding:28px 0}
+.empty{text-align:center;color:var(--mut);padding:28px 0;display:block!important}
 .pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 .st-wait{background:var(--soft);color:var(--mut)}.st-run{background:var(--blue);color:#fff}.st-done{background:#1f9d55;color:#fff}
+.dc{background:#fff3cc;color:#7a5600}
 .prog{height:6px;border-radius:4px;background:var(--soft);margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue)}
 .sync{font-size:12px;color:var(--mut);text-align:center;margin-top:6px}
 </style>
 <main class="page" id="p-history">
   <h1>ประวัติการชาร์จ</h1>
-  <div class="chips" id="hFilter"></div>
+  <div class="rng" data-rng></div>
+  <div class="chips" id="hCar"></div>
   <div class="sum" id="hsum"></div>
   <section class="card"><ul class="hist" id="hist"></ul></section>
   <div class="sync" id="sync"></div>
 </main>
 
+<style>
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;padding-top:8px}
+.chart .col{flex:1;display:flex;flex-direction:column-reverse;height:100%;min-width:0}
+.chart .col i{display:block;width:100%}
+.chart .col i:last-child{border-radius:3px 3px 0 0}
+.xl{display:flex;gap:3px;margin-top:4px}.xl span{flex:1;font-size:11px;color:var(--mut);text-align:center;white-space:nowrap;overflow:visible}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin-top:10px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:10px 0}
+.hb .nm{font-weight:600;font-size:15px}.hb .vl{font-weight:700;white-space:nowrap}
+.hb .tr{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft);overflow:hidden}.hb .tr i{display:block;height:100%;border-radius:6px}
+.hb .sb{grid-column:1/-1;font-size:13px;color:var(--mut)}
+</style>
+<main class="page" id="p-sum">
+  <h1>สรุปการใช้ไฟ</h1>
+  <div class="rng" data-rng></div>
+  <div class="sum" id="ssum"></div>
+  <section class="card">
+    <h2 class="ct"><span id="chTitle">ค่าไฟรายวัน</span><span class="note" id="chMax"></span></h2>
+    <div class="chart" id="chart"></div><div class="xl" id="xl"></div>
+    <div class="lg" id="lg"></div>
+  </section>
+  <section class="card"><h2 class="ct">แยกตามรถ</h2><div id="byCar"></div></section>
+  <section class="card"><h2 class="ct">แยกตามที่ชาร์จ</h2><div id="byPl"></div></section>
+</main>
+
+<style>
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.vc{position:relative;background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(10,20,60,.06);border:2px solid transparent;cursor:pointer;text-align:left;padding:0;width:100%}
+.vc[aria-pressed=true]{border-color:var(--blue)}
+.vc .im{aspect-ratio:16/10;background:var(--soft);display:grid;place-items:center;color:var(--blue)}
+.vc .im img{width:100%;height:100%;object-fit:cover;display:block}.vc .im svg{width:34%;opacity:.7}
+.vc .tx{padding:8px 12px 12px}.vc b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc span{display:block;font-size:12px;color:var(--mut)}
+.pen{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--blue);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.pen svg{width:18px;height:18px}
+.add{border:2px dashed var(--line);background:transparent;border-radius:18px;min-height:150px;color:var(--blue);font-weight:600;cursor:pointer}
+</style>
 <main class="page" id="p-car">
-  <h1>รถของบ้าน</h1>
-  <div class="chips" id="carEdit"></div>
+  <h1>รถ &amp; ที่ชาร์จ</h1>
+  <h2 class="sec">รถของบ้าน</h2>
+  <div class="grid2" id="carGrid"></div>
+  <h2 class="sec">ที่ชาร์จ</h2>
+  <div class="grid2" id="plGrid"></div>
+  <h2 class="sec">ตั้งค่า</h2>
   <section class="card">
-    <h2 class="ct">ข้อมูลรถคันนี้</h2>
-    <div style="margin-bottom:10px"><label for="carName">ชื่อรถ</label><input id="carName" type="text" maxlength="24"></div>
-    <div class="row2">
-      <div><label for="cap">ความจุแบต (kWh)</label><input id="cap" type="number" inputmode="decimal" step="0.1"></div>
-      <div><label for="obc">รับไฟ AC สูงสุด (kW)</label><input id="obc" type="number" inputmode="decimal" step="0.1"></div>
-      <div><label for="rng">วิ่งได้เต็มแบต (km)</label><input id="rng" type="number" inputmode="decimal"></div>
-    </div>
-    <div class="row2" style="margin-top:12px">
-      <button class="sbtn" id="addCar">+ เพิ่มรถ</button>
-      <button class="sbtn" id="delCar" style="color:#c62828">ลบรถคันนี้</button>
-    </div>
-  </section>
-  <section class="card">
-    <h2 class="ct">ค่าไฟและการคำนวณ (ใช้ร่วมกันทั้งบ้าน)</h2>
-    <div class="row2">
-      <div><label for="price">ค่าไฟ (บาท/kWh)</label><input id="price" type="number" inputmode="decimal" step="0.01"></div>
-      <div><label for="volt">แรงดันไฟบ้าน (V)</label><input id="volt" type="number" inputmode="decimal"></div>
-      <div><label for="eff">ประสิทธิภาพ (%)</label><input id="eff" type="number" inputmode="decimal" placeholder="อัตโนมัติ"></div>
-      <div><label for="taper">ชาร์จช้าลงหลัง (%)</label><input id="taper" type="number" inputmode="decimal"></div>
-    </div>
-    <p class="note">ประสิทธิภาพเว้นว่าง = อัตโนมัติ (≥5 kW 90% · ≥3 kW 88% · ต่ำกว่านั้น 85%) · หลังจุด "ช้าลง" คิดกำลังเหลือ 60% · kW = A × V ÷ 1000 แต่ไม่เกินที่รถรับได้</p>
-  </section>
-  <section class="card">
-    <h2 class="ct">รหัสเข้าใช้</h2>
-    <div class="row2">
-      <button class="sbtn" id="pinBtn">เปลี่ยนรหัส</button>
-      <button class="sbtn" id="outBtn">ล็อกเครื่องนี้</button>
-    </div>
-    <p class="note">เครื่องที่เคยใส่รหัสแล้วจะจำไว้ ไม่ต้องใส่ซ้ำ · "ล็อกเครื่องนี้" = ให้ถามรหัสอีกครั้ง · เปลี่ยนรหัสแล้วทุกเครื่องต้องใส่รหัสใหม่</p>
+    <label for="volt">แรงดันไฟ AC (V)</label><input id="volt" type="number" inputmode="decimal">
+    <p class="note">ใช้คำนวณ kW จากแอมป์ (A × V ÷ 1000) · ชาร์จช้าลงหลัง 95% (AC) / 80% (DC)</p>
+    <div class="row2" style="margin-top:12px"><button class="sbtn" id="pinBtn">เปลี่ยนรหัส</button><button class="sbtn" id="outBtn" style="color:#c62828">ออกจากระบบ</button></div>
   </section>
 </main>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
-.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;text-decoration:none;color:var(--mut);font-size:13px;border-radius:14px}
+.ov{position:fixed;inset:0;z-index:15;background:rgba(10,20,60,.45);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:20px}
+.fld{margin-bottom:12px}
+.upl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;margin-bottom:12px}
+.upl .im{aspect-ratio:16/10;border-radius:12px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--blue)}
+.upl .im img{width:100%;height:100%;object-fit:cover}.upl .im svg{width:40%;opacity:.7}
+.upl label.sbtn{display:flex;align-items:center;justify-content:center;margin:0;color:var(--blue)}
+.acts3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.del{margin-top:12px;border:0;background:transparent;color:#c62828;min-height:44px;width:100%;cursor:pointer;font-weight:600}
+</style>
+<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;text-decoration:none;color:var(--mut);font-size:12px;border-radius:14px}
 .nav a svg{width:24px;height:24px}
 .nav a[aria-current=page]{color:var(--blue);background:var(--soft);font-weight:600}
 .lock{position:fixed;inset:0;z-index:20;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
-.lock[hidden]{display:none}
 .logo{width:64px;height:64px;border-radius:20px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;margin-bottom:14px}
 .lock h2{font-size:24px;margin:0 0 6px;color:var(--blue)}.lock p{margin:0 0 22px;color:var(--mut);min-height:24px}
-.dots{display:flex;gap:14px;margin-bottom:26px}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue)}.dots i.f{background:var(--blue)}
+.dots{display:flex;gap:14px;margin-bottom:26px;justify-content:center}.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue)}.dots i.f{background:var(--blue)}
 .pad{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
 .pad button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;height:76px;border-radius:50%;border:0;background:var(--soft);color:var(--blue);font-size:28px;font-weight:600;cursor:pointer}
-.pad button:active{background:#cfdcff}
-.pad .bk{background:transparent;font-size:24px}
+.pad button:active{background:#cfdcff}.pad .bk{background:transparent;font-size:24px}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 .cancel{margin-top:18px;border:0;background:transparent;color:var(--mut);min-height:44px;cursor:pointer;text-decoration:underline}
 </style>
 <div class="lock" id="lock">
   <div class="logo">JP</div>
   <h2 id="lkT">กำลังโหลด…</h2><p id="lkS"></p>
-  <div id="pinUI" hidden><div class="dots" id="dots" style="justify-content:center"></div><div class="pad" id="pad"></div></div>
+  <div id="pinUI" hidden><div class="dots" id="dots"></div><div class="pad" id="pad"></div></div>
   <button class="cancel" id="lkCancel" hidden>ยกเลิก</button>
 </div>
 
 <nav class="nav" aria-label="เมนู">
   <a href="#charge" data-p="charge"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>ชาร์จ</a>
   <a href="#history" data-p="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>ประวัติ</a>
-  <a href="#car" data-p="car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="8" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>รถ</a>
+  <a href="#sum" data-p="sum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>สรุป</a>
+  <a href="#car" data-p="car"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v-4l2-5h12l2 5v4z"/><circle cx="8" cy="16" r="2" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="currentColor"/></svg>รถ &amp; ที่ชาร์จ</a>
 </nav>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, runTransaction, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyDur2BtB7d1e7bkCLHDA1_3vsWhZqRSKlQ",authDomain:"jp-ev-7114e.firebaseapp.com",projectId:"jp-ev-7114e",storageBucket:"jp-ev-7114e.firebasestorage.app",messagingSenderId:"568246118158",appId:"1:568246118158:web:450292d2e9cdb8bb90195f"}));
 const $=id=>document.getElementById(id);
 const COL='jpev',META=doc(db,COL,'_meta');
 const PRESETS=[{k:'w32',n:'Wallbox',a:32},{k:'w16',n:'Wallbox / ปลั๊ก',a:16},{k:'p10',n:'สายพกพา',a:10},{k:'p8',n:'สายพกพา',a:8}];
-const DEF={cars:[{id:'c1',name:'Aion V',cap:62.3,obc:6.6,rng:500}],price:4,volt:230,eff:'',taper:95,hist:[]};
-/* shared (cloud) */ let C=structuredClone(DEF),ref=null,unsub=null;
-/* this device */ const L={key:null,carId:'c1',preset:'w32',startMode:'pct',timeMode:'start',sPct:76,sKm:380,tPct:90,tm:'19:00',hf:'all'};
+const PAL=['#1f4fd8','#ffc21a','#18a0a0','#e0457b','#7a5af8','#f97316'];
+const CAR_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 16v-4l2.2-5h13.6L21 12v4z"/><circle cx="7.5" cy="16.5" r="2" fill="currentColor"/><circle cx="16.5" cy="16.5" r="2" fill="currentColor"/></svg>';
+const PL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 11 12 4l9 7v9H3z"/><path d="M13 9l-3 5h3l-1 4 3-5h-3z" fill="currentColor"/></svg>';
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const DEF={cars:[{id:'c1',name:'Aion V',cap:62.3,ac:6.6,dc:'',rng:500}],places:[{id:'p1',name:'บ้าน',type:'ac',price:4,kw:''}],volt:230,years:[]};
+let M=structuredClone(DEF),H={},IMG={},key=null,mainRef=null,subs=[];
+const L={carId:'c1',placeId:'p1',preset:'w32',startMode:'pct',timeMode:'start',sPct:76,sKm:380,tPct:90,tm:'19:00',rg:'month',from:'',to:'',fcar:'all'};
 let ls=null;try{ls=window.localStorage}catch(e){}
 try{Object.assign(L,JSON.parse(ls?.getItem('jpev')||'{}'))}catch(e){}
-const saveL=()=>{try{ls?.setItem('jpev',JSON.stringify(L))}catch(e){}};
+try{IMG=JSON.parse(ls?.getItem('jpev_img')||'{}')}catch(e){}
+key=L.key||null;
+const saveL=()=>{try{ls?.setItem('jpev',JSON.stringify({...L,key}))}catch(e){}};
+const saveImgCache=()=>{try{ls?.setItem('jpev_img',JSON.stringify(IMG))}catch(e){}};
 const num=(v,d)=>{v=parseFloat(v);return isFinite(v)?v:d};
 const pad2=n=>String(n).padStart(2,'0');
 const hm=d=>pad2(d.getHours())+':'+pad2(d.getMinutes());
@@ -236,41 +285,44 @@ const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ
 const thDate=d=>d.getDate()+' '+TH_M[d.getMonth()]+' '+String(d.getFullYear()+543).slice(2);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sync=t=>{$('sync').textContent=t};
-const car=()=>C.cars.find(c=>c.id===L.carId)||C.cars[0];
-/* writes */
-let wt=null,pend={};
-function put(obj){Object.assign(C,obj);Object.assign(pend,obj);clearTimeout(wt);wt=setTimeout(flush,700)}
-async function flush(){const p=pend;pend={};if(!ref||!Object.keys(p).length)return;sync('กำลังบันทึก…');try{await updateDoc(ref,p);sync('ซิงก์แล้ว ✓ '+hm(new Date()))}catch(e){sync('บันทึกไม่ได้ ('+(e.code||e.message)+')')}}
-async function histOp(fn){sync('กำลังบันทึก…');try{await runTransaction(db,async tx=>{const d=await tx.get(ref);const h=fn((d.data()?.hist)||[]);tx.update(ref,{hist:h});C.hist=h});sync('ซิงก์แล้ว ✓ '+hm(new Date()))}catch(e){sync('บันทึกไม่ได้ ('+(e.code||e.message)+')')}render()}
-/* calc */
+const cars=()=>M.cars.filter(c=>!c.arch),places=()=>M.places.filter(p=>!p.arch);
+const car=()=>cars().find(c=>c.id===L.carId)||cars()[0];
+const place=()=>places().find(p=>p.id===L.placeId)||places()[0];
+const imgHTML=(id,svg)=>IMG[id]?`<img src="${esc(IMG[id])}" alt="">`:svg;
+const allHist=()=>Object.values(H).flat().sort((a,b)=>b.st-a.st);
+const R_=n=>doc(db,COL,key+n);
+/* ---------- calc ---------- */
 function calc(){
- const c=car(),V=num(C.volt,230),cap=num(c.cap,60),obc=num(c.obc,6.6),rng=num(c.rng,400),taper=Math.min(100,num(C.taper,95));
- const p=PRESETS.find(x=>x.k===L.preset)||PRESETS[0],src=p.a*V/1000,ac=Math.min(src,obc);
- const ei=parseFloat(C.eff),eff=(isFinite(ei)&&ei>0?ei:(ac>=5?90:ac>=3?88:85))/100;
+ const c=car(),p=place(),V=num(M.volt,230),cap=num(c.cap,60),rng=num(c.rng,400);
+ let src,ac,lim,eff,taper,slow,desc,amps=null;
+ if(p.type==='dc'){src=num(p.kw,50);lim=num(c.dc,src);ac=Math.min(src,lim);eff=.95;taper=80;slow=.4;desc='DC '+ac.toFixed(0)+' kW'}
+ else{const pr=PRESETS.find(x=>x.k===L.preset)||PRESETS[0];amps=pr.a;src=amps*V/1000;lim=num(c.ac,7);ac=Math.min(src,lim);eff=(ac>=5?90:ac>=3?88:85)/100;taper=95;slow=.6;desc=amps+'A · '+ac.toFixed(1)+' kW'}
  let s=L.startMode==='pct'?num(L.sPct,0):num(L.sKm,0)/rng*100;
  s=Math.max(0,Math.min(100,s));const t=Math.max(0,Math.min(100,num(L.tPct,90)));
  const pb=ac*eff,lo=Math.max(0,Math.min(t,taper)-s),hi=Math.max(0,t-Math.max(s,taper));
- const kB=cap*(lo+hi)/100,mins=pb>0?(cap*lo/100/pb+cap*hi/100/(pb*.6))*60:0,grid=kB/eff;
+ const kB=cap*(lo+hi)/100,mins=pb>0?(cap*lo/100/pb+cap*hi/100/(pb*slow))*60:0,grid=kB/eff;
  const [hh,mm]=(L.tm||'19:00').split(':').map(Number);
  const base=new Date();base.setSeconds(0,0);base.setHours(hh,mm);let st,en;
  if(L.timeMode==='start'){st=base;if(Date.now()-st>12*36e5)st=new Date(st.getTime()+864e5);en=new Date(st.getTime()+mins*6e4)}
  else{en=base;if(en<new Date())en=new Date(en.getTime()+864e5);st=new Date(en.getTime()-mins*6e4)}
- return {c,V,obc,src,ac,amps:p.a,eff,s,t,mins,grid,cost:grid*num(C.price,4),st,en,km:kB/cap*rng,capped:src>obc};
+ return {c,p,V,src,ac,lim,amps,eff,s,t,mins,grid,cost:grid*num(p.price,4),st,en,km:kB/cap*rng,capped:src>lim,desc,taper};
 }
 const status=x=>{const n=Date.now();if(!x.st||n>=x.en)return['done','ชาร์จเสร็จแล้ว'];if(n<x.st)return['wait','รอชาร์จ'];return['run','กำลังชาร์จ']};
+/* ---------- render: charge ---------- */
 let R;
-function fillInputs(){const c=car(),A=document.activeElement;
- const set=(id,v)=>{if(A!==$(id))$(id).value=v??''};
- set('carName',c.name);set('cap',c.cap);set('obc',c.obc);set('rng',c.rng);set('price',C.price);set('volt',C.volt);set('eff',C.eff);set('taper',C.taper);
- set('sPct',L.sPct);set('sKm',L.sKm);set('tPct',L.tPct);set('tm',L.tm)}
-function render(){
- if(!C.cars.some(c=>c.id===L.carId))L.carId=C.cars[0].id;
- fillInputs();const V=num(C.volt,230);
- const chips=sel=>C.cars.map(c=>`<button class="chip" data-car="${esc(c.id)}" aria-pressed="${c.id===L.carId}">${esc(c.name)}</button>`).join('');
- $('carChips').innerHTML=C.cars.length>1?chips():'';$('carChips').hidden=C.cars.length<2;
- $('carEdit').innerHTML=chips();$('carTag').textContent=car().name;
- $('tiles').innerHTML=PRESETS.map(p=>`<button class="tile" data-k="${p.k}" aria-pressed="${L.preset===p.k}"><b>${p.a}A</b><span>${p.n}<br>≈ ${(p.a*V/1000).toFixed(1)} kW</span></button>`).join('');
- R=calc();
+function pickCards(list,sel,attr,svg,sub){return list.map(x=>`<button class="pk" data-${attr}="${esc(x.id)}" aria-pressed="${x.id===sel}"><div class="im">${imgHTML(x.id,svg)}</div><b>${esc(x.name)}</b><span>${sub(x)}</span></button>`).join('')}
+function renderCharge(){
+ if(!cars().length||!places().length)return;
+ if(!cars().some(c=>c.id===L.carId))L.carId=cars()[0].id;
+ if(!places().some(p=>p.id===L.placeId))L.placeId=places()[0].id;
+ const A=document.activeElement,set=(id,v)=>{if(A!==$(id))$(id).value=v??''};
+ set('sPct',L.sPct);set('sKm',L.sKm);set('tPct',L.tPct);set('tm',L.tm);set('volt',M.volt);
+ $('carPick').innerHTML=pickCards(cars(),L.carId,'car',CAR_SVG,c=>num(c.cap,0)+' kWh');
+ $('plPick').innerHTML=pickCards(places(),L.placeId,'pl',PL_SVG,p=>(p.type==='dc'?'DC':'AC')+' · ฿'+num(p.price,0)+'/หน่วย');
+ R=calc();const V=num(M.volt,230);
+ if(R.p.type==='dc'){$('chgTitle').textContent='1 · ชาร์จเร็ว DC';$('tiles').innerHTML=''}
+ else{$('chgTitle').textContent='1 · หัวชาร์จ AC';$('tiles').innerHTML=PRESETS.map(p=>`<button class="tile" data-k="${p.k}" aria-pressed="${L.preset===p.k}"><b>${p.a}A</b><span>${p.n}<br>≈ ${(p.a*V/1000).toFixed(1)} kW</span></button>`).join('')}
+ $('pwrInfo').innerHTML=(R.p.type==='dc'?`<b>${esc(R.p.name)}: หัวชาร์จ ${num(R.p.kw,0)} kW</b>`:`<b>${R.amps}A × ${R.V}V = ${R.src.toFixed(2)} kW</b>`)+(R.capped?`<br>${esc(R.c.name)} รับ${R.p.type==='dc'?' DC':''}ได้สูงสุด ${R.lim} kW → ใช้ <b>${R.lim} kW</b>`:'')+`<br>เข้าแบตจริง ≈ ${(R.ac*R.eff).toFixed(1)} kW · ช้าลงหลัง ${R.taper}% · ค่าไฟ ฿${num(R.p.price,0)}/หน่วย`;
  const show=L.timeMode==='start'?R.en:R.st,rf=L.timeMode==='start'?R.st:new Date();
  const dd=Math.round((new Date(show).setHours(0,0,0,0)-new Date(rf).setHours(0,0,0,0))/864e5);
  $('hLabel').textContent=L.timeMode==='start'?'ชาร์จเสร็จเวลา':'ต้องเริ่มชาร์จเวลา';
@@ -278,70 +330,168 @@ function render(){
  if(dd){const sp=document.createElement('span');sp.className='tag';sp.textContent=dd>0?'พรุ่งนี้':'เมื่อวาน';$('hTime').append(sp)}
  $('hDur').textContent=`ใช้เวลา ${dur(R.mins)} · ${hm(R.st)} → ${hm(R.en)}`;
  $('bS').style.width=R.s+'%';$('bT').style.width=R.t+'%';$('bSl').textContent=Math.round(R.s)+'%';$('bTl').textContent=Math.round(R.t)+'%';
+ $('bAdd').textContent='+'+Math.max(0,Math.round(R.t-R.s))+'%';
  $('mini').innerHTML=[[baht(R.cost),'ค่าไฟ'],[R.grid.toFixed(1)+' kWh','ไฟที่ใช้'],['+'+Math.round(R.km)+' km','ระยะเพิ่ม']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
- $('pwrInfo').innerHTML=`<b>${R.amps}A × ${R.V}V = ${R.src.toFixed(2)} kW</b>`+(R.capped?`<br>${esc(R.c.name)} รับได้สูงสุด ${R.obc} kW → ใช้ <b>${R.obc} kW</b>`:'')+`<br>เข้าแบตจริง ≈ ${(R.ac*R.eff).toFixed(2)} kW (ประสิทธิภาพ ${Math.round(R.eff*100)}%)`;
  $('pctBox').hidden=L.startMode!=='pct';$('kmBox').hidden=L.startMode!=='km';$('modeBtn').textContent=L.startMode==='pct'?'ใส่เป็น km แทน':'ใส่เป็น % แทน';
  $('tStart').setAttribute('aria-pressed',L.timeMode==='start');$('tEnd').setAttribute('aria-pressed',L.timeMode==='end');$('tmLbl').textContent=L.timeMode==='start'?'เวลาเริ่มชาร์จ':'เวลาที่ต้องการให้เสร็จ';
  $('sPctV').textContent=L.sPct+'%';$('tPctV').textContent=L.tPct+'%';$('sKmV').textContent='≈'+Math.round(R.s)+'%';
- $('delCar').disabled=C.cars.length<2;$('delCar').style.opacity=C.cars.length<2?.4:1;
- renderHist();saveL();
+ const a=allHist().find(x=>status(x)[0]!=='done');$('live').hidden=!a;
+ if(a){const [k,l]=status(a);$('live').innerHTML=`<span>${k==='run'?'⚡':'⏳'} ${esc(a.car)} ${l}</span><b>เสร็จ ${hm(new Date(a.en))}</b>`}
 }
+/* ---------- range ---------- */
+const dtl=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
+function range(){const n=new Date();
+ if(L.rg==='month')return[new Date(n.getFullYear(),n.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()];
+ if(L.rg==='last')return[new Date(n.getFullYear(),n.getMonth()-1,1).getTime(),new Date(n.getFullYear(),n.getMonth(),1).getTime()];
+ if(L.rg==='all'){const h=allHist();const f=h.length?Math.min(...h.map(x=>x.st)):Date.now();const d=new Date(f);return[new Date(d.getFullYear(),d.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()]}
+ const f=L.from?new Date(L.from).getTime():new Date(n.getFullYear(),n.getMonth(),1).getTime(),t=L.to?new Date(L.to).getTime():Date.now();return[f,Math.max(f,t)]}
+function rngHTML(){return `<div class="chips">${[['month','เดือนนี้'],['last','เดือนก่อน'],['all','ทั้งหมด'],['custom','กำหนดเอง']].map(([k,l])=>`<button class="chip" data-rg="${k}" aria-pressed="${L.rg===k}">${l}</button>`).join('')}</div>`+(L.rg==='custom'?`<div class="cust"><div><label>ตั้งแต่</label><input type="datetime-local" data-rf="from" value="${esc(L.from)}"></div><div><label>ถึง</label><input type="datetime-local" data-rf="to" value="${esc(L.to)}"></div></div>`:'')}
+function inRange(){const [f,t]=range();return allHist().filter(x=>x.st>=f&&x.st<t)}
+function kpis(h){const c=h.reduce((a,x)=>a+x.c,0),k=h.reduce((a,x)=>a+ +x.kwh,0),km=h.reduce((a,x)=>a+(x.km||0),0);return{c,k,km,n:h.length,bpk:km?c/km:0}}
+/* ---------- render: history ---------- */
 function renderHist(){
- const n=Date.now(),multi=C.cars.length>1;
- $('hFilter').hidden=!multi;
- $('hFilter').innerHTML=multi?[['all','ทุกคัน'],...C.cars.map(c=>[c.id,c.name])].map(([k,l])=>`<button class="chip" data-hf="${esc(k)}" aria-pressed="${L.hf===k}">${esc(l)}</button>`).join(''):'';
- const h=C.hist.filter(x=>!multi||L.hf==='all'||x.carId===L.hf);
- const tc=h.reduce((a,x)=>a+x.c,0),tk=h.reduce((a,x)=>a+ +x.kwh,0);
- $('hsum').innerHTML=[[baht(tc),'ค่าไฟรวม'],[tk.toFixed(1),'kWh รวม'],[h.length,'ครั้ง']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ document.querySelectorAll('[data-rng]').forEach(el=>{if(!el.contains(document.activeElement))el.innerHTML=rngHTML()});
+ const used=new Set(allHist().map(x=>x.carId));
+ const cl=M.cars.filter(c=>!c.arch||used.has(c.id));
+ $('hCar').innerHTML=cl.length>1?[['all','ทุกคัน'],...cl.map(c=>[c.id,c.name])].map(([k,l])=>`<button class="chip" data-fc="${esc(k)}" aria-pressed="${L.fcar===k}">${esc(l)}</button>`).join(''):'';
+ const h=inRange().filter(x=>L.fcar==='all'||x.carId===L.fcar),K=kpis(h),n=Date.now();
+ $('hsum').innerHTML=[[baht(K.c),'ค่าไฟ'],[K.k.toFixed(1),'kWh'],[K.n,'ครั้ง']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
  $('hist').innerHTML=h.length?h.map(x=>{const [k,l]=status(x);
-  const sub=x.st?(k==='wait'?`เริ่ม ${hm(new Date(x.st))} · เสร็จ ${hm(new Date(x.en))}`:k==='run'?`เหลือ ${dur((x.en-n)/6e4)} · เสร็จ ${hm(new Date(x.en))}`:`${esc(x.d)} · ${hm(new Date(x.st))}–${hm(new Date(x.en))}`):esc(x.d);
+  const sub=k==='wait'?`เริ่ม ${hm(new Date(x.st))} · เสร็จ ${hm(new Date(x.en))}`:k==='run'?`เหลือ ${dur((x.en-n)/6e4)} · เสร็จ ${hm(new Date(x.en))}`:`${thDate(new Date(x.st))} · ${hm(new Date(x.st))}–${hm(new Date(x.en))}`;
   const pr=k==='run'?`<div class="prog"><i style="width:${Math.round((n-x.st)/(x.en-x.st)*100)}%"></i></div>`:'';
-  return `<li><div class="ic">${k==='done'?'✓':k==='run'?'⚡':'⏳'}</div><div><div class="p">${x.s}% → ${x.t}%<span class="pill st-${k}">${l}</span></div><div class="note">${sub}<br>${esc(x.car||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh</div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-id="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty" style="display:block">ยังไม่มีรอบชาร์จ<br>กด "เริ่มชาร์จ" ในหน้าชาร์จ</li>';
- const a=C.hist.find(x=>status(x)[0]!=='done');
- $('live').hidden=!a;
- if(a){const [k,l]=status(a);$('live').innerHTML=`<span>${k==='run'?'⚡':'⏳'} ${esc(a.car||'')} ${l}</span><b>เสร็จ ${hm(new Date(a.en))}</b>`}
+  return `<li><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)} ${x.s}→${x.t}%<span class="pill st-${k}">${l}</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}</div><div class="note">${sub}<br>${esc(x.place||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh</div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-del="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
 }
-/* events */
+/* ---------- render: summary ---------- */
+function renderSum(){
+ const h=inRange(),K=kpis(h),[f,t]=range();
+ $('ssum').innerHTML=[[baht(K.c),'ค่าไฟรวม'],[K.k.toFixed(1),'kWh'],[K.n,'ครั้ง'],[Math.round(K.km).toLocaleString(),'km ที่ชาร์จเพิ่ม'],[K.bpk?'฿'+K.bpk.toFixed(2):'—','บาท/km'],[K.n?baht(K.c/K.n):'—','เฉลี่ย/ครั้ง']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const monthly=(t-f)>62*864e5;const buckets=[];
+ if(monthly){let d=new Date(f);while(d.getTime()<t){buckets.push({k:d.getFullYear()*100+d.getMonth(),l:TH_M[d.getMonth()]});d=new Date(d.getFullYear(),d.getMonth()+1,1)}}
+ else{let d=new Date(f);d.setHours(0,0,0,0);while(d.getTime()<t){buckets.push({k:d.toDateString(),l:String(d.getDate())});d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}}
+ const bk=x=>{const d=new Date(x.st);return monthly?d.getFullYear()*100+d.getMonth():new Date(d.getFullYear(),d.getMonth(),d.getDate()).toDateString()};
+ const cid=[...new Set(h.map(x=>x.carId))],col=id=>PAL[Math.max(0,M.cars.findIndex(c=>c.id===id))%PAL.length];
+ const val=buckets.map(b=>{const o={};for(const x of h)if(bk(x)===b.k)o[x.carId]=(o[x.carId]||0)+x.c;return o});
+ const mx=Math.max(1,...val.map(o=>Object.values(o).reduce((a,v)=>a+v,0)));
+ $('chTitle').textContent=monthly?'ค่าไฟรายเดือน':'ค่าไฟรายวัน';$('chMax').textContent=h.length?'สูงสุด '+baht(mx):'';
+ $('chart').innerHTML=val.map((o,i)=>`<div class="col" title="${esc(buckets[i].l)}">${cid.map(id=>o[id]?`<i style="height:${o[id]/mx*100}%;background:${col(id)}"></i>`:'').join('')}</div>`).join('');
+ const every=Math.max(1,Math.ceil(buckets.length/10));
+ $('xl').innerHTML=buckets.map((b,i)=>`<span>${i%every===0?esc(b.l):''}</span>`).join('');
+ $('lg').innerHTML=cid.map(id=>{const c=M.cars.find(c=>c.id===id);return `<span><i style="background:${col(id)}"></i>${esc(c?.name||h.find(x=>x.carId===id)?.car)}</span>`}).join('');
+ const group=(keyF,nameF)=>{const g={};for(const x of h){const k=keyF(x);(g[k]=g[k]||{name:nameF(x),id:k,list:[]}).list.push(x)}return Object.values(g).map(o=>({...o,...kpis(o.list)})).sort((a,b)=>b.c-a.c)};
+ const bars=(arr,colF)=>{const m=Math.max(1,...arr.map(o=>o.c));return arr.length?arr.map(o=>`<div class="hb"><span class="nm">${esc(o.name)}</span><span class="vl">${baht(o.c)}</span><div class="tr"><i style="width:${o.c/m*100}%;background:${colF(o.id)}"></i></div><span class="sb">${o.k.toFixed(1)} kWh · ${o.n} ครั้ง · +${Math.round(o.km)} km${o.bpk?' · ฿'+o.bpk.toFixed(2)+'/km':''}</span></div>`).join(''):'<p class="note">ไม่มีข้อมูลในช่วงนี้</p>'};
+ $('byCar').innerHTML=bars(group(x=>x.carId,x=>x.car),col);
+ $('byPl').innerHTML=bars(group(x=>x.placeId||x.place,x=>x.place||'—'),()=>'#1f4fd8');
+}
+/* ---------- render: cars & places ---------- */
+function renderCars(){
+ $('carGrid').innerHTML=cars().map(c=>`<div class="vc" role="button" tabindex="0" data-car="${esc(c.id)}" aria-pressed="${c.id===L.carId}"><div class="im">${imgHTML(c.id,CAR_SVG)}</div><div class="tx"><b>${esc(c.name)}</b><span>${num(c.cap,0)} kWh · AC ${num(c.ac,0)}${c.dc?' · DC '+num(c.dc,0):''} kW</span></div><button class="pen" data-edit="car:${esc(c.id)}" aria-label="แก้ไข">${PEN}</button></div>`).join('')+'<button class="add" data-edit="car:new">+ เพิ่มรถ</button>';
+ $('plGrid').innerHTML=places().map(p=>`<div class="vc" role="button" tabindex="0" data-pl="${esc(p.id)}" aria-pressed="${p.id===L.placeId}"><div class="im">${imgHTML(p.id,PL_SVG)}</div><div class="tx"><b>${esc(p.name)}</b><span>${p.type==='dc'?'DC '+num(p.kw,0)+' kW':'AC'} · ฿${num(p.price,0)}/หน่วย</span></div><button class="pen" data-edit="pl:${esc(p.id)}" aria-label="แก้ไข">${PEN}</button></div>`).join('')+'<button class="add" data-edit="pl:new">+ เพิ่มที่ชาร์จ</button>';
+}
+function render(){renderCharge();renderHist();renderSum();renderCars();saveL()}
+/* ---------- editor sheet ---------- */
+let ED=null;
+function openEdit(kind,id){
+ const isCar=kind==='car',src=id==='new'?(isCar?{id:'c'+Date.now().toString(36),name:'',cap:'',ac:7,dc:'',rng:''}:{id:'p'+Date.now().toString(36),name:'',type:'ac',price:'',kw:''}):structuredClone((isCar?M.cars:M.places).find(x=>x.id===id));
+ ED={kind,isNew:id==='new',o:src,img:IMG[src.id]||null,imgChanged:false};drawEdit()}
+function drawEdit(){const {kind,o,isNew}=ED,isCar=kind==='car';
+ const f=(k,l,t='number',ph='')=>`<div class="fld"><label for="e_${k}">${l}</label><input id="e_${k}" data-ef="${k}" type="${t}" ${t==='number'?'inputmode="decimal" step="any"':''} value="${esc(o[k])}" placeholder="${esc(ph)}"></div>`;
+ const canDel=!isNew&&(isCar?cars().length>1:places().length>1);
+ $('sheet').innerHTML=`<h3>${isNew?'เพิ่ม':'แก้ไข'}${isCar?'รถ':'ที่ชาร์จ'}</h3>
+ <div class="upl"><div class="im">${ED.img?`<img src="${esc(ED.img)}" alt="">`:(isCar?CAR_SVG:PL_SVG)}</div><label class="sbtn">เลือกรูป<input type="file" accept="image/*" id="e_file" hidden></label></div>
+ ${f('name',isCar?'ชื่อรถ':'ชื่อที่ชาร์จ','text',isCar?'เช่น Aion V':'เช่น บ้าน, ออฟฟิศ, PTT EV')}
+ ${isCar?`<div class="row2">${f('cap','ความจุแบต (kWh)')}${f('rng','วิ่งได้เต็มแบต (km)')}${f('ac','รับ AC สูงสุด (kW)')}${f('dc','รับ DC สูงสุด (kW)','number','ไม่ทราบเว้นว่าง')}</div>`
+ :`<label>ประเภท</label><div class="seg"><button data-et="ac" aria-pressed="${o.type==='ac'}">AC (เลือกแอมป์)</button><button data-et="dc" aria-pressed="${o.type==='dc'}">DC ชาร์จเร็ว</button></div><div class="row2">${f('price','ค่าไฟ (บาท/kWh)')}${o.type==='dc'?f('kw','กำลังหัวชาร์จ (kW)'):''}</div>`}
+ <div class="acts3"><button class="sbtn" id="e_cancel">ยกเลิก</button><button class="pbtn" id="e_ok">ยืนยัน</button></div>
+ ${canDel?`<button class="del" id="e_del">ลบ${isCar?'รถคันนี้':'ที่ชาร์จนี้'}</button><p class="note" style="text-align:center;margin:0">ประวัติและยอดสรุปเดิมยังเก็บไว้ครบ</p>`:''}`;
+ $('ov').hidden=false}
+function closeOv(){$('ov').hidden=true;ED=null}
+async function resize(file){const url=URL.createObjectURL(file);const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=url});
+ const W=480,s=Math.min(1,W/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+ c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.72)}
+$('ov').addEventListener('input',e=>{const k=e.target.dataset.ef;if(k&&ED)ED.o[k]=e.target.value});
+$('ov').addEventListener('change',async e=>{if(e.target.id==='e_file'&&e.target.files[0]&&ED){try{ED.img=await resize(e.target.files[0]);ED.imgChanged=true;drawEdit()}catch(x){sync('อ่านรูปไม่ได้')}}});
+$('ov').addEventListener('click',async e=>{
+ if(e.target===$('ov')){closeOv();return}
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.et){ED.o.type=t.dataset.et;drawEdit();return}
+ if(t.id==='e_cancel'||t.id==='d_no'){closeOv();return}
+ if(t.id==='d_yes'){closeOv();logout();return}
+ if(t.id==='e_ok'){const o=ED.o;if(!String(o.name||'').trim()){$('e_name').focus();return}
+  for(const k of ['cap','ac','dc','rng','price','kw'])if(k in o&&o[k]!=='')o[k]=num(o[k],'');
+  const listKey=ED.kind==='car'?'cars':'places',list=structuredClone(M[listKey]),i=list.findIndex(x=>x.id===o.id);
+  if(ED.imgChanged){IMG[o.id]=ED.img;IMG['_v'+o.id]=o.img=Date.now();saveImgCache();setDoc(R_('_i_'+o.id),{d:ED.img}).catch(()=>sync('อัปโหลดรูปไม่ได้'))}
+  if(i>=0)list[i]=o;else list.push(o);
+  if(i<0){if(ED.kind==='car')L.carId=o.id;else L.placeId=o.id}
+  closeOv();await saveMain({[listKey]:list});return}
+ if(t.id==='e_del'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}
+  const listKey=ED.kind==='car'?'cars':'places',list=M[listKey].map(x=>x.id===ED.o.id?{...x,arch:true}:x);closeOv();await saveMain({[listKey]:list})}
+});
+function confirmOut(){ED=null;$('sheet').innerHTML=`<div style="text-align:center"><h3>ออกจากระบบ?</h3><p class="note" style="font-size:15px;margin:0 0 18px">ครั้งหน้าที่เปิดเครื่องนี้ต้องใส่รหัส 6 หลักอีกครั้ง ข้อมูลไม่หาย</p><div class="acts3"><button class="sbtn" id="d_no">ยกเลิก</button><button class="pbtn" id="d_yes" style="background:#c62828">ออกจากระบบ</button></div></div>`;$('ov').hidden=false}
+/* ---------- writes ---------- */
+async function saveMain(p){Object.assign(M,p);render();if(!mainRef)return;sync('กำลังบันทึก…');try{await updateDoc(mainRef,p);sync('ซิงก์แล้ว ✓ '+hm(new Date()))}catch(e){sync('บันทึกไม่ได้ ('+(e.code||e.message)+')')}}
+let vt=null;function saveVolt(v){M.volt=v;renderCharge();clearTimeout(vt);vt=setTimeout(()=>saveMain({volt:v}),700)}
+async function histOp(year,fn){const r=R_('_h_'+year);sync('กำลังบันทึก…');
+ try{await runTransaction(db,async tx=>{const d=await tx.get(r);const h=fn(d.exists()?d.data().hist||[]:[]);tx.set(r,{hist:h});H[year]=h});
+  if(!M.years.includes(year)){M.years=[...M.years,year];await updateDoc(mainRef,{years:arrayUnion(year)});watchYears()}
+  sync('ซิงก์แล้ว ✓ '+hm(new Date()))}catch(e){sync('บันทึกไม่ได้ ('+(e.code||e.message)+')')}render()}
+/* ---------- events ---------- */
 document.addEventListener('click',e=>{
+ if(e.target.closest('#ov'))return;
+ const ed=e.target.closest('[data-edit]');if(ed){const [k,id]=ed.dataset.edit.split(':');openEdit(k,id);return}
  const cc=e.target.closest('[data-car]');if(cc){L.carId=cc.dataset.car;render();return}
- const hf=e.target.closest('[data-hf]');if(hf){L.hf=hf.dataset.hf;render();return}
+ const pl=e.target.closest('[data-pl]');if(pl){L.placeId=pl.dataset.pl;render();return}
+ const rg=e.target.closest('[data-rg]');if(rg){L.rg=rg.dataset.rg;if(L.rg==='custom'&&!L.from){const n=new Date();L.from=dtl(new Date(n.getFullYear(),n.getMonth(),1));L.to=dtl(n)}render();return}
+ const fc=e.target.closest('[data-fc]');if(fc){L.fcar=fc.dataset.fc;render();return}
  const t=e.target.closest('.tile');if(t){L.preset=t.dataset.k;render();return}
  const d=e.target.closest('[data-d]');if(d){const [id,v]=d.dataset.d.split(':');const el=$(id);let x=num(L[id],0)+ +v;if(el.type==='range')x=Math.max(+el.min,Math.min(+el.max,x));L[id]=Math.max(0,x);render();return}
  const q=e.target.closest('[data-q]');if(q){L.tm=hm(new Date(Date.now()+ +q.dataset.q*6e4));L.timeMode='start';render();return}
+ const dl=e.target.closest('[data-del]');if(dl){if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent='ลบ?';dl.style.color='#c62828';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.ok;dl.textContent='×';dl.style.color=''}},2500);return}
+  const id=dl.dataset.del,x=allHist().find(h=>h.id===id);if(x){const y=new Date(x.st).getFullYear();H[y]=(H[y]||[]).filter(h=>h.id!==id);histOp(y,h=>h.filter(z=>z.id!==id))}return}
 });
+document.addEventListener('change',e=>{const rf=e.target.dataset?.rf;if(rf){L[rf]=e.target.value;render()}});
 for(const id of ['sPct','sKm','tPct','tm'])$(id).addEventListener('input',()=>{L[id]=$(id).value;render()});
-for(const id of ['price','volt','eff','taper'])$(id).addEventListener('input',()=>{put({[id]:$(id).value});render()});
-const carF={carName:'name',cap:'cap',obc:'obc',rng:'rng'};
-for(const id in carF)$(id).addEventListener('input',()=>{const cars=C.cars.map(c=>c.id===L.carId?{...c,[carF[id]]:$(id).value}:c);put({cars});render()});
-$('addCar').onclick=()=>{const id='c'+Date.now().toString(36);put({cars:[...C.cars,{id,name:'รถคันที่ '+(C.cars.length+1),cap:60,obc:7,rng:400}]});L.carId=id;render();$('carName').focus();$('carName').select()};
-$('delCar').onclick=()=>{const b=$('delCar');if(C.cars.length<2)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{delete b.dataset.ok;b.textContent='ลบรถคันนี้'},2500);return}
- delete b.dataset.ok;b.textContent='ลบรถคันนี้';put({cars:C.cars.filter(c=>c.id!==L.carId)});L.carId=C.cars[0].id;render()};
+$('volt').addEventListener('input',()=>saveVolt($('volt').value));
 $('modeBtn').onclick=()=>{L.startMode=L.startMode==='pct'?'km':'pct';render()};
 $('tStart').onclick=()=>{L.timeMode='start';render()};$('tEnd').onclick=()=>{L.timeMode='end';render()};
-$('goBtn').onclick=()=>{R=calc();const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,s:Math.round(R.s),t:Math.round(R.t),n:R.amps+'A · '+R.ac.toFixed(1)+' kW',d:thDate(R.st),st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),c:Math.round(R.cost*100)/100};
- C.hist=[e,...C.hist];location.hash='history';histOp(h=>[e,...h.filter(x=>x.id!==e.id)].slice(0,500))};
-$('hist').addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='ลบ?';b.style.color='#c62828';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='×';b.style.color=''}},2500);return}
- const id=b.dataset.id;C.hist=C.hist.filter(x=>x.id!==id);histOp(h=>h.filter(x=>x.id!==id))});
-setInterval(renderHist,20000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHist()});
-const PAGES=['charge','history','car'];
+$('goBtn').onclick=()=>{R=calc();const e={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,placeId:R.p.id,place:R.p.name,kind:R.p.type==='dc'?'DC':'AC',price:num(R.p.price,0),s:Math.round(R.s),t:Math.round(R.t),n:R.desc,st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),km:Math.round(R.km),c:Math.round(R.cost*100)/100};
+ const y=R.st.getFullYear();H[y]=[e,...(H[y]||[])];location.hash='history';histOp(y,h=>[e,...h.filter(x=>x.id!==e.id)])};
+setInterval(()=>{renderHist();renderCharge()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+const PAGES=['charge','history','sum','car'];
 function route(){const p=PAGES.includes(location.hash.slice(1))?location.hash.slice(1):'charge';
  for(const x of PAGES)$('p-'+x).classList.toggle('on',x===p);
  document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.p===p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 window.addEventListener('hashchange',route);
-/* ---- PIN: the PIN's hash is the database key; one shared database for the family ---- */
-async function keyOf(pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jpev:'+pin));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+/* ---------- sync ---------- */
+const ysub={};
+function unwatch(){subs.forEach(u=>u());subs=[];for(const y in ysub)delete ysub[y]}
+function watchYears(){for(const y of M.years){if(ysub[y])continue;ysub[y]=onSnapshot(R_('_h_'+y),s=>{if(s.metadata.hasPendingWrites)return;H[y]=s.exists()?s.data().hist||[]:[];render()},()=>{});subs.push(ysub[y])}}
+async function loadImgs(){let ch=false;for(const x of [...M.cars,...M.places]){if(!x.img||(IMG[x.id]&&IMG['_v'+x.id]===x.img))continue;try{const d=await getDoc(R_('_i_'+x.id));if(d.exists()){IMG[x.id]=d.data().d;IMG['_v'+x.id]=x.img;ch=true}}catch(e){}}if(ch){saveImgCache();render()}}
+async function migrate(d){/* older single-doc version */
+ const p={places:structuredClone(DEF.places),years:[]};p.places[0].price=num(d.price,4);
+ p.cars=(d.cars||DEF.cars).map(c=>({id:c.id,name:c.name,cap:num(c.cap,60),ac:num(c.obc??c.ac,7),dc:c.dc??'',rng:num(c.rng,400)}));
+ const by={};for(const x of d.hist||[]){const y=new Date(x.st||Date.now()).getFullYear();(by[y]=by[y]||[]).push({...x,placeId:'p1',place:'บ้าน',kind:'AC'})}
+ for(const y in by){await setDoc(R_('_h_'+y),{hist:by[y]});p.years.push(+y)}
+ await setDoc(mainRef,{...p,volt:num(d.volt,230),created:d.created||Date.now(),v:2});return p}
+function attach(k){key=k;saveL();mainRef=doc(db,COL,k);unwatch();H={};
+ subs.push(onSnapshot(mainRef,async s=>{if(!s.exists()){logout('รหัสถูกเปลี่ยนแล้ว ใส่รหัสใหม่');return}
+  if(s.metadata.hasPendingWrites)return;let d=s.data();
+  if(!d.places){d={...d,...await migrate(d)}}
+  for(const x of ['cars','places','volt','years'])if(d[x]!==undefined)M[x]=d[x];
+  watchYears();loadImgs();render();sync('ซิงก์แล้ว ✓ '+hm(new Date()))},e=>sync('เชื่อมต่อไม่ได้ ('+e.code+')')));
+ $('lock').hidden=true}
+function logout(msg){unwatch();key=null;mainRef=null;H={};saveL();lock('unlock',msg)}
+/* ---------- PIN ---------- */
+async function keyOf(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('jpev:'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 let pin='',lmode='unlock',first='',busy=false;
 function dots(){$('dots').innerHTML=Array.from({length:6},(_,i)=>`<i class="${i<pin.length?'f':''}"></i>`).join('')}
 function lock(m,sub){lmode=m;pin='';first='';$('lock').hidden=false;$('pinUI').hidden=m==='loading'||m==='error';$('lkCancel').hidden=m!=='change';
  $('lkT').textContent={loading:'กำลังโหลด…',error:'เชื่อมฐานข้อมูลไม่ได้',set:'ตั้งรหัส 6 หลัก',unlock:'ใส่รหัส 6 หลัก',change:'ตั้งรหัสใหม่ 6 หลัก'}[m];
  $('lkS').textContent=sub??{set:'ตั้งครั้งเดียว ใช้ได้ทุกคนในบ้าน',unlock:'JP EV',change:'ทุกเครื่องต้องใส่รหัสใหม่นี้'}[m]??'';dots()}
 function bad(t){$('lkS').textContent=t;$('dots').classList.remove('shake');void $('dots').offsetWidth;$('dots').classList.add('shake');pin='';dots()}
-function attach(key){L.key=key;saveL();ref=doc(db,COL,key);if(unsub)unsub();
- unsub=onSnapshot(ref,s=>{if(!s.exists()){L.key=null;saveL();lock('unlock','รหัสถูกเปลี่ยนแล้ว ใส่รหัสใหม่');return}
-  if(s.metadata.hasPendingWrites)return;const d=s.data();for(const k of Object.keys(DEF))if(!(k in pend)&&d[k]!==undefined)C[k]=d[k];if(!C.cars?.length)C.cars=structuredClone(DEF.cars);render();sync('ซิงก์แล้ว ✓ '+hm(new Date()))},
-  e=>sync('เชื่อมต่อไม่ได้ ('+e.code+')'));
- $('lock').hidden=true}
+async function moveTo(nk){const ok=key,ids=['',...M.years.map(y=>'_h_'+y),...[...M.cars,...M.places].filter(x=>x.img).map(x=>'_i_'+x.id)];
+ for(const s of ids){const d=await getDoc(doc(db,COL,ok+s));if(d.exists())await setDoc(doc(db,COL,nk+s),d.data())}
+ unwatch();for(const s of ids.slice(1))await deleteDoc(doc(db,COL,ok+s)).catch(()=>{});await deleteDoc(doc(db,COL,ok));await setDoc(META,{set:true,at:Date.now()});attach(nk)}
 async function done(){
  if(busy)return;busy=true;
  try{
@@ -349,20 +499,19 @@ async function done(){
   else if(!first){first=pin;pin='';$('lkT').textContent='ใส่อีกครั้งเพื่อยืนยัน';dots()}
   else if(pin!==first){const m=lmode;first='';$('lkT').textContent=m==='set'?'ตั้งรหัส 6 หลัก':'ตั้งรหัสใหม่ 6 หลัก';bad('รหัสไม่ตรงกัน เริ่มใหม่')}
   else if(lmode==='set'){const k=await keyOf(pin);const m=await getDoc(META);if(m.exists()){lock('unlock','มีรหัสตั้งไว้แล้ว ใส่รหัสของบ้าน');return}
-   await setDoc(doc(db,COL,k),{...structuredClone(DEF),created:Date.now()});await setDoc(META,{set:true,at:Date.now()});attach(k)}
-  else if(lmode==='change'){const k=await keyOf(pin);if(k===L.key){$('lock').hidden=true;return}
-   const old=await getDoc(ref);await setDoc(doc(db,COL,k),{...old.data(),moved:Date.now()});const oldRef=ref;if(unsub){unsub();unsub=null}attach(k);await deleteDoc(oldRef);await setDoc(META,{set:true,at:Date.now()})}
- }catch(e){lock('error','ต้องเปิดสิทธิ์ฐานข้อมูลก่อน ('+(e.code||e.message)+')')}
+   await setDoc(doc(db,COL,k),{...structuredClone(DEF),created:Date.now(),v:2});await setDoc(META,{set:true,at:Date.now()});attach(k)}
+  else if(lmode==='change'){const k=await keyOf(pin);if(k===key){$('lock').hidden=true;return}$('lkT').textContent='กำลังย้ายข้อมูล…';$('pinUI').hidden=true;await moveTo(k)}
+ }catch(e){lock('error','('+(e.code||e.message)+')')}
  finally{busy=false}}
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k=>k?`<button data-k="${k}" class="${k==='⌫'?'bk':''}" aria-label="${k==='⌫'?'ลบ':k}">${k}</button>`:'<span></span>').join('');
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k;if(k==='⌫')pin=pin.slice(0,-1);else if(pin.length<6)pin+=k;dots();if(pin.length===6)setTimeout(done,120)});
 $('pinBtn').onclick=()=>lock('change');$('lkCancel').onclick=()=>{$('lock').hidden=true};
-$('outBtn').onclick=()=>{if(unsub){unsub();unsub=null}L.key=null;ref=null;saveL();lock('unlock')};
+$('outBtn').onclick=confirmOut;
 route();render();
 (async()=>{try{
- if(L.key){const d=await getDoc(doc(db,COL,L.key));if(d.exists()){attach(L.key);return}L.key=null;saveL()}
+ if(key){const d=await getDoc(doc(db,COL,key));if(d.exists()){attach(key);return}key=null;saveL()}
  const m=await getDoc(META);lock(m.exists()?'unlock':'set');
-}catch(e){lock('error','ต้องเปิดสิทธิ์ฐานข้อมูลก่อน ('+(e.code||e.message)+')')}})();
+}catch(e){lock('error','('+(e.code||e.message)+')')}})();
 </script>
 </body>
 </html>
