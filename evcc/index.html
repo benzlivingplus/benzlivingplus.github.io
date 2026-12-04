@@ -347,7 +347,8 @@ function range(){const n=new Date();
  const f=L.from?new Date(L.from).getTime():new Date(n.getFullYear(),n.getMonth(),1).getTime(),t=L.to?new Date(L.to).getTime():Date.now();return[f,Math.max(f,t)]}
 function rngHTML(){return `<div class="chips">${[['month','เดือนนี้'],['last','เดือนก่อน'],['all','ทั้งหมด'],['custom','กำหนดเอง']].map(([k,l])=>`<button class="chip" data-rg="${k}" aria-pressed="${L.rg===k}">${l}</button>`).join('')}</div>`+(L.rg==='custom'?`<div class="cust"><div><label>ตั้งแต่</label><input type="datetime-local" data-rf="from" value="${esc(L.from)}"></div><div><label>ถึง</label><input type="datetime-local" data-rf="to" value="${esc(L.to)}"></div></div>`:'')}
 function inRange(){const [f,t]=range();return allHist().filter(x=>x.st>=f&&x.st<t)}
-function kpis(h){const c=h.reduce((a,x)=>a+x.c,0),k=h.reduce((a,x)=>a+ +x.kwh,0),km=h.reduce((a,x)=>a+(x.km||0),0);return{c,k,km,n:h.length,bpk:km?c/km:0}}
+const kmOf=x=>x.km!=null?x.km:Math.round(Math.max(0,(x.t-x.s))/100*num((M.cars.find(c=>c.id===x.carId)||{}).rng,400));
+function kpis(h){const c=h.reduce((a,x)=>a+x.c,0),k=h.reduce((a,x)=>a+ +x.kwh,0),km=h.reduce((a,x)=>a+kmOf(x),0);return{c,k,km,n:h.length,bpk:km?c/km:0}}
 /* ---------- render: history ---------- */
 function renderHist(){
  document.querySelectorAll('[data-rng]').forEach(el=>{if(!el.contains(document.activeElement))el.innerHTML=rngHTML()});
