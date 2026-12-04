@@ -51,6 +51,18 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .pk span{display:block;font-size:12px;color:var(--mut);padding:0 10px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
 .pk[aria-pressed=true] b{color:var(--blue)}
+.dd2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.ddb{display:grid;grid-template-columns:52px minmax(0,1fr) 16px;gap:10px;align-items:center;min-height:68px;padding:8px 10px 8px 8px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;cursor:pointer;text-align:left}
+.ddb .th{width:52px;height:52px;border-radius:12px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--blue)}
+.ddb .th img{width:100%;height:100%;object-fit:cover}.ddb .th svg{width:60%}
+.ddb small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
+.ddb b{display:block;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddb .cv{width:16px;height:16px;color:var(--mut)}
+.opt{display:grid;grid-template-columns:72px minmax(0,1fr) 24px;gap:12px;align-items:center;width:100%;padding:8px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;text-align:left;margin-bottom:10px}
+.opt .th{width:72px;aspect-ratio:16/10;border-radius:10px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--blue)}
+.opt .th img{width:100%;height:100%;object-fit:cover}.opt .th svg{width:45%}
+.opt b{display:block;font-size:17px}.opt span{font-size:13px;color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--blue)}.opt .ck{color:var(--blue);font-weight:700;font-size:18px}
 .res{background:var(--blue);color:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px}
 .res small{font-size:14px;opacity:.85}
 .big{font-size:clamp(56px,17vw,80px);font-weight:700;line-height:1;margin:4px 0 2px;white-space:nowrap}
@@ -71,8 +83,7 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 <main class="page" id="p-charge">
   <h1>JP EV</h1>
   <a class="live" id="live" href="#history" hidden></a>
-  <div class="picks" id="carPick" aria-label="เลือกรถ"></div>
-  <div class="picks" id="plPick" aria-label="เลือกที่ชาร์จ"></div>
+  <div class="dd2"><button class="ddb" id="ddCar" aria-haspopup="dialog"></button><button class="ddb" id="ddPl" aria-haspopup="dialog"></button></div>
   <section class="res" aria-live="polite">
     <small id="hLabel">ชาร์จเสร็จเวลา</small>
     <div class="big" id="hTime">--:--</div>
@@ -317,8 +328,10 @@ function renderCharge(){
  if(!places().some(p=>p.id===L.placeId))L.placeId=places()[0].id;
  const A=document.activeElement,set=(id,v)=>{if(A!==$(id))$(id).value=v??''};
  set('sPct',L.sPct);set('sKm',L.sKm);set('tPct',L.tPct);set('tm',L.tm);set('volt',M.volt);
- $('carPick').innerHTML=pickCards(cars(),L.carId,'car',CAR_SVG,c=>num(c.cap,0)+' kWh');
- $('plPick').innerHTML=pickCards(places(),L.placeId,'pl',PL_SVG,p=>(p.type==='dc'?'DC':'AC')+' · ฿'+num(p.price,0)+'/หน่วย');
+ const CV='<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
+ const c0=car(),p0=place();
+ $('ddCar').innerHTML=`<span class="th">${imgHTML(c0.id,CAR_SVG)}</span><span><small>รถ</small><b>${esc(c0.name)}</b></span>${CV}`;
+ $('ddPl').innerHTML=`<span class="th">${imgHTML(p0.id,PL_SVG)}</span><span><small>ที่ชาร์จ · ${p0.type==='dc'?'DC':'AC'} ฿${num(p0.price,0)}</small><b>${esc(p0.name)}</b></span>${CV}`;
  R=calc();const V=num(M.volt,230);
  if(R.p.type==='dc'){$('chgTitle').textContent='1 · ชาร์จเร็ว DC';$('tiles').innerHTML=''}
  else{$('chgTitle').textContent='1 · หัวชาร์จ AC';$('tiles').innerHTML=PRESETS.map(p=>`<button class="tile" data-k="${p.k}" aria-pressed="${L.preset===p.k}"><b>${p.a}A</b><span>${p.n}<br>≈ ${(p.a*V/1000).toFixed(1)} kW</span></button>`).join('')}
@@ -405,6 +418,10 @@ function drawEdit(){const {kind,o,isNew}=ED,isCar=kind==='car';
  <div class="acts3"><button class="sbtn" id="e_cancel">ยกเลิก</button><button class="pbtn" id="e_ok">ยืนยัน</button></div>
  ${canDel?`<button class="del" id="e_del">ลบ${isCar?'รถคันนี้':'ที่ชาร์จนี้'}</button><p class="note" style="text-align:center;margin:0">ประวัติและยอดสรุปเดิมยังเก็บไว้ครบ</p>`:''}`;
  $('ov').hidden=false}
+function openPick(kind){ED=null;const isCar=kind==='car',list=isCar?cars():places(),sel=isCar?L.carId:L.placeId;
+ $('sheet').innerHTML=`<h3>เลือก${isCar?'รถ':'ที่ชาร์จ'}</h3>`+list.map(x=>`<button class="opt" data-pick="${kind}:${esc(x.id)}" aria-pressed="${x.id===sel}"><span class="th">${imgHTML(x.id,isCar?CAR_SVG:PL_SVG)}</span><span><b>${esc(x.name)}</b><span>${isCar?num(x.cap,0)+' kWh · AC '+num(x.ac,0)+(x.dc?' · DC '+num(x.dc,0):'')+' kW':(x.type==='dc'?'DC '+num(x.kw,0)+' kW':'AC')+' · ฿'+num(x.price,0)+'/หน่วย'}</span></span><span class="ck">${x.id===sel?'✓':''}</span></button>`).join('')+`<a class="sbtn" href="#car" style="display:flex;align-items:center;justify-content:center;text-decoration:none" data-close>+ เพิ่ม / แก้ไข${isCar?'รถ':'ที่ชาร์จ'}</a>`;
+ $('ov').hidden=false}
+$('ddCar').onclick=()=>openPick('car');$('ddPl').onclick=()=>openPick('pl');
 function closeOv(){$('ov').hidden=true;ED=null}
 async function resize(file){const url=URL.createObjectURL(file);const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=url});
  const W=480,s=Math.min(1,W/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
@@ -412,7 +429,8 @@ async function resize(file){const url=URL.createObjectURL(file);const im=new Ima
 $('ov').addEventListener('input',e=>{const k=e.target.dataset.ef;if(k&&ED)ED.o[k]=e.target.value});
 $('ov').addEventListener('change',async e=>{if(e.target.id==='e_file'&&e.target.files[0]&&ED){try{ED.img=await resize(e.target.files[0]);ED.imgChanged=true;drawEdit()}catch(x){sync('อ่านรูปไม่ได้')}}});
 $('ov').addEventListener('click',async e=>{
- if(e.target===$('ov')){closeOv();return}
+ if(e.target===$('ov')||e.target.closest('[data-close]')){closeOv();return}
+ const pk=e.target.closest('[data-pick]');if(pk){const [k,id]=pk.dataset.pick.split(':');if(k==='car')L.carId=id;else L.placeId=id;closeOv();render();return}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.et){ED.o.type=t.dataset.et;drawEdit();return}
  if(t.id==='e_cancel'||t.id==='d_no'){closeOv();return}
