@@ -55,7 +55,7 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .ddb{display:grid;grid-template-columns:52px minmax(0,1fr) 16px;gap:10px;align-items:center;min-height:68px;padding:8px 10px 8px 8px;border:1.5px solid var(--line);background:var(--card);border-radius:16px;cursor:pointer;text-align:left}
 .ddb .th{width:52px;height:52px;border-radius:12px;background:var(--soft);overflow:hidden;display:grid;place-items:center;color:var(--blue)}
 .ddb .th img{width:100%;height:100%;object-fit:cover;object-position:center}.ddb .th svg{width:60%}
-.ddb small{display:block;font-size:12px;color:var(--mut);line-height:1.2}
+.ddb small{display:block;font-size:12px;color:var(--mut);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddb b{display:block;font-size:16px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ddb .cv{width:16px;height:16px;color:var(--mut)}
 .opt{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;gap:12px;align-items:center;width:100%;padding:8px;border:2px solid var(--line);border-radius:16px;background:var(--card);cursor:pointer;text-align:left;margin-bottom:10px}
@@ -160,6 +160,8 @@ input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-
 .sum b{display:block;font-size:21px;white-space:nowrap;color:var(--blue)}.sum span{font-size:13px;color:var(--mut)}
 .hist{list-style:none;padding:0;margin:0}
 .hist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hist .p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hist .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist .pill{font-size:11px;padding:0 7px}
 .hist .pc{font-weight:500;color:var(--mut);font-size:14px;margin-left:4px}
 .hist .rt{text-align:right}.hist .rt .pill{margin:2px 0 0}
 .hist li:last-child{border:0}
@@ -349,7 +351,7 @@ function renderCharge(){
  const CV='<svg class="cv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>';
  const c0=car(),p0=place();
  $('ddCar').innerHTML=`<span class="th">${imgHTML(c0.id,CAR_SVG)}</span><span><small>รถ</small><b>${esc(c0.name)}</b></span>${CV}`;
- $('ddPl').innerHTML=`<span class="th">${imgHTML(p0.id,PL_SVG)}</span><span><small>ที่ชาร์จ · ${p0.type==='dc'?'DC':'AC'} ฿${num(p0.price,0)}</small><b>${esc(p0.name)}</b></span>${CV}`;
+ $('ddPl').innerHTML=`<span class="th">${imgHTML(p0.id,PL_SVG)}</span><span><small>${p0.type==='dc'?'DC':'AC'} · ฿${num(p0.price,0)}/หน่วย</small><b>${esc(p0.name)}</b></span>${CV}`;
  R=calc();const V=R.V;
  if(R.p.type==='dc'){$('chgTitle').textContent='1 · ชาร์จเร็ว DC';$('tiles').innerHTML=''}
  else{$('chgTitle').textContent='1 · หัวชาร์จ AC';$('tiles').innerHTML=PRESETS.map(p=>`<button class="tile" data-k="${p.k}" aria-pressed="${L.preset===p.k}"><b>${p.a}A</b><span>${p.n}<br>≈ ${(p.a*V/1000).toFixed(1)} kW</span></button>`).join('')}
