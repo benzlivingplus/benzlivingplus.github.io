@@ -64,7 +64,10 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
 .opt b{display:block;font-size:17px}.opt span{font-size:13px;color:var(--mut)}
 .opt[aria-pressed=true]{border-color:var(--blue)}.opt .ck{color:var(--blue);font-weight:700;font-size:18px}
 .res{background:var(--blue);color:#fff;border-radius:24px;padding:18px 18px 16px;margin-bottom:14px}
-.res small{font-size:14px;opacity:.85}
+.res small{font-size:14px;opacity:.9}
+.rh{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:32px}
+.cbtn{flex:none;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}
+.okp{display:inline-block;background:#fff;color:#16733d;border-radius:999px;padding:0 8px;font-size:12px;font-weight:700;margin-left:6px}
 .big{font-size:clamp(56px,17vw,80px);font-weight:700;line-height:1;margin:4px 0 2px;white-space:nowrap}
 .tag{display:inline-block;font-size:13px;font-weight:600;background:#fff;color:var(--blue);border-radius:8px;padding:1px 8px;vertical-align:middle;margin-left:8px}
 .dur{font-size:17px;opacity:.95}
@@ -85,7 +88,7 @@ label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
   <a class="live" id="live" href="#history" hidden></a>
   <div class="dd2"><button class="ddb" id="ddCar" aria-haspopup="dialog"></button><button class="ddb" id="ddPl" aria-haspopup="dialog"></button></div>
   <section class="res" aria-live="polite">
-    <small id="hLabel">ชาร์จเสร็จเวลา</small>
+    <div class="rh"><small id="hLabel">ชาร์จเสร็จเวลา</small><button class="cbtn" id="cardBtn" hidden></button></div>
     <div class="big" id="hTime">--:--</div>
     <div class="dur" id="hDur">—</div>
     <div class="bar" aria-hidden="true"><i class="t" id="bT"></i><i class="s" id="bS"></i><b class="sl" id="bSl"></b><b class="tl" id="bTl"></b></div>
@@ -156,9 +159,11 @@ input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-
 .sum div{background:var(--card);border-radius:16px;padding:12px;text-align:center}
 .sum b{display:block;font-size:21px;white-space:nowrap;color:var(--blue)}.sum span{font-size:13px;color:var(--mut)}
 .hist{list-style:none;padding:0;margin:0}
-.hist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto 40px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.hist .pc{font-weight:500;color:var(--mut);font-size:14px;margin-left:4px}
+.hist .rt{text-align:right}.hist .rt .pill{margin:2px 0 0}
 .hist li:last-child{border:0}
-.ic{width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:18px;overflow:hidden}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--blue);display:grid;place-items:center;font-size:18px;overflow:hidden}
 .ic img{width:100%;height:100%;object-fit:cover;object-position:center}
 .hist .p{font-weight:600}.hist .c{font-weight:700;white-space:nowrap}
 .hist .x{width:40px;height:44px;border:0;background:transparent;color:var(--mut);font-size:22px;cursor:pointer}
@@ -227,7 +232,7 @@ input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-
   <div class="grid2" id="plGrid"></div>
   <h2 class="sec">ตั้งค่า</h2>
   <section class="card">
-    <p class="note" style="margin:0 0 10px">JP EV v1.0.2 · <a href="/evcc/v1.0.1/" style="color:var(--mut)">เวอร์ชันก่อน (1.0.1)</a></p>
+    <p class="note" style="margin:0 0 10px">JP EV v1.0.3 · <a href="/evcc/v1.0.2/" style="color:var(--mut)">เวอร์ชันก่อน (1.0.2)</a></p>
     <div class="row2"><button class="sbtn" id="pinBtn">เปลี่ยนรหัส</button><button class="sbtn" id="outBtn" style="color:#c62828">ออกจากระบบ</button></div>
   </section>
 </main>
@@ -349,6 +354,16 @@ function renderCharge(){
  if(R.p.type==='dc'){$('chgTitle').textContent='1 · ชาร์จเร็ว DC';$('tiles').innerHTML=''}
  else{$('chgTitle').textContent='1 · หัวชาร์จ AC';$('tiles').innerHTML=PRESETS.map(p=>`<button class="tile" data-k="${p.k}" aria-pressed="${L.preset===p.k}"><b>${p.a}A</b><span>${p.n}<br>≈ ${(p.a*V/1000).toFixed(1)} kW</span></button>`).join('')}
  $('pwrInfo').innerHTML=(R.p.type==='dc'?`<b>${esc(R.p.name)}: หัวชาร์จ ${num(R.p.kw,0)} kW</b>`:`<b>${R.amps}A × ${R.V}V = ${R.src.toFixed(2)} kW</b> <span>(ไฟ${esc(R.p.name)})</span>`)+(R.capped?`<br>${esc(R.c.name)} รับ${R.p.type==='dc'?' DC':''}ได้สูงสุด ${R.lim} kW → ใช้ <b>${R.lim} kW</b>`:'')+`<br>เข้าแบตจริง ≈ ${(R.ac*R.eff).toFixed(1)} kW · ช้าลงหลัง ${R.taper}% · ค่าไฟ ฿${num(R.p.price,0)}/หน่วย`+(R.CAL.n?`<br>⏱ ปรับจากเวลาเต็ม 100% จริง ${R.CAL.n} รอบ (${R.CAL.f>=1?'ช้ากว่า':'เร็วกว่า'}สูตร ${Math.abs(Math.round((R.CAL.f-1)*100))}%)`:'');
+ const sess=cardSession();
+ if(sess){const x=sess,[k]=status(x),n=Date.now(),D=new Date(x.st);
+  const prog=k==='run'?Math.min(1,(n-x.st)/(x.en-x.st)):k==='done'?1:0,cur=x.s+(x.t-x.s)*prog;
+  $('hLabel').innerHTML=(k==='done'?'ชาร์จล่าสุด':k==='run'?'กำลังชาร์จ':'รอชาร์จ')+' · '+thDay(D)+(k==='done'?'<span class="okp">✓ เสร็จแล้ว</span>':'');
+  $('hTime').textContent=hm(new Date(x.en));
+  $('hDur').textContent=k==='run'?`เหลือ ${dur((x.en-n)/6e4)} · ${x.s}→${x.t}% · ${x.place||''}`:k==='wait'?`เริ่ม ${hm(D)} · ${x.s}→${x.t}% · ${x.place||''}`:`${hm(D)} → ${hm(new Date(x.en))} · ${dur((x.en-x.st)/6e4)} · ${x.place||''}${x.full100?' · ⏱ เวลาจริง':''}`;
+  $('bS').style.width=cur+'%';$('bT').style.width=x.t+'%';$('bSl').textContent=Math.round(cur)+'%';$('bTl').textContent=x.t+'%';$('bAdd').textContent='+'+Math.max(0,x.t-x.s)+'%';
+  $('mini').innerHTML=[[baht(x.c),'ค่าไฟ'],[x.kwh+' kWh','ไฟที่ใช้'],['+'+kmOf(x)+' km','ระยะเพิ่ม']].map(v=>`<div><b>${v[0]}</b><span>${v[1]}</span></div>`).join('');
+  $('cardBtn').hidden=false;$('cardBtn').textContent='คำนวณรอบใหม่';
+ }else{
  const show=L.timeMode==='start'?R.en:R.st,rf=L.timeMode==='start'?R.st:new Date();
  const dd=Math.round((new Date(show).setHours(0,0,0,0)-new Date(rf).setHours(0,0,0,0))/864e5);
  $('hLabel').textContent=L.timeMode==='start'?'ชาร์จเสร็จเวลา':'ต้องเริ่มชาร์จเวลา';
@@ -358,10 +373,12 @@ function renderCharge(){
  $('bS').style.width=R.s+'%';$('bT').style.width=R.t+'%';$('bSl').textContent=Math.round(R.s)+'%';$('bTl').textContent=Math.round(R.t)+'%';
  $('bAdd').textContent='+'+Math.max(0,Math.round(R.t-R.s))+'%';
  $('mini').innerHTML=[[baht(R.cost),'ค่าไฟ'],[R.grid.toFixed(1)+' kWh','ไฟที่ใช้'],['+'+Math.round(R.km)+' km','ระยะเพิ่ม']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+ const hasLast=!!lastOf(L.carId);$('cardBtn').hidden=!hasLast;$('cardBtn').textContent='ดูรอบล่าสุด';
+ }
  $('pctBox').hidden=L.startMode!=='pct';$('kmBox').hidden=L.startMode!=='km';$('modeBtn').textContent=L.startMode==='pct'?'ใส่เป็น km แทน':'ใส่เป็น % แทน';
  $('tStart').setAttribute('aria-pressed',L.timeMode==='start');$('tEnd').setAttribute('aria-pressed',L.timeMode==='end');$('tmLbl').textContent=L.timeMode==='start'?'เวลาเริ่มชาร์จ':'เวลาที่ต้องการให้เสร็จ';
  $('sPctV').textContent=L.sPct+'%';$('tPctV').textContent=L.tPct+'%';$('sKmV').textContent='≈'+Math.round(R.s)+'%';
- const a=allHist().find(x=>status(x)[0]!=='done');$('live').hidden=!a;
+ const a=allHist().find(x=>status(x)[0]!=='done'&&x.carId!==L.carId);$('live').hidden=!a;
  if(a){const [k,l]=status(a);$('live').innerHTML=`<span>${k==='run'?'⚡':'⏳'} ${esc(a.car)} ${l}</span><b>เสร็จ ${hm(new Date(a.en))}</b>`}
 }
 /* ---------- range ---------- */
@@ -373,6 +390,11 @@ function range(){const n=new Date();
  const f=L.from?new Date(L.from).getTime():new Date(n.getFullYear(),n.getMonth(),1).getTime(),t=L.to?new Date(L.to).getTime():Date.now();return[f,Math.max(f,t)]}
 function rngHTML(){return `<div class="chips">${[['month','เดือนนี้'],['last','เดือนก่อน'],['all','ทั้งหมด'],['custom','กำหนดเอง']].map(([k,l])=>`<button class="chip" data-rg="${k}" aria-pressed="${L.rg===k}">${l}</button>`).join('')}</div>`+(L.rg==='custom'?`<div class="cust"><div><label>ตั้งแต่</label><input type="datetime-local" data-rf="from" value="${esc(L.from)}"></div><div><label>ถึง</label><input type="datetime-local" data-rf="to" value="${esc(L.to)}"></div></div>`:'')}
 function inRange(){const [f,t]=range();return allHist().filter(x=>x.st>=f&&x.st<t)}
+const TH_D=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+const thDay=d=>TH_D[d.getDay()]+' '+thDate(d);
+let cardMode='auto';
+function cardSession(){if(cardMode!=='auto')return null;const act=allHist().find(x=>x.carId===L.carId&&status(x)[0]!=='done');return act||lastOf(L.carId)||null}
+const toCalc=()=>{cardMode='calc'};
 function lastOf(id){return allHist().find(x=>x.carId===id)}
 function lastOdo(id){const e=allHist().find(x=>x.carId===id&&x.odo);return e?{v:e.odo,d:new Date(e.st)}:null}
 function switchCar(id){if(id===L.carId)return;L.byCar=L.byCar||{};L.byCar[L.carId]={sPct:L.sPct,tPct:L.tPct,sKm:L.sKm,ts:Date.now()};L.carId=id;applyCarDefaults(id)}
@@ -403,7 +425,7 @@ function renderHist(){
  $('hist').innerHTML=h.length?h.map(x=>{const [k,l]=status(x);
   const sub=k==='wait'?`เริ่ม ${hm(new Date(x.st))} · เสร็จ ${hm(new Date(x.en))}`:k==='run'?`เหลือ ${dur((x.en-n)/6e4)} · เสร็จ ${hm(new Date(x.en))}`:`${thDate(new Date(x.st))} · ${hm(new Date(x.st))}–${hm(new Date(x.en))}`;
   const pr=k==='run'?`<div class="prog"><i style="width:${Math.round((n-x.st)/(x.en-x.st)*100)}%"></i></div>`:'';
-  return `<li><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)} ${x.s}→${x.t}%<span class="pill st-${k}">${l}</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}</div><div class="note">${sub}<br>${esc(x.place||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh${x.odo?' · ไมล์ '+Number(x.odo).toLocaleString():''}<br><button class="lnk" data-full="${esc(x.id)}" style="margin-top:4px">⏱ ${x.full100?'เต็ม 100% '+hm(new Date(x.full100))+' (เวลาจริง)':'ใส่เวลาเต็ม 100%'}</button></div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-del="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
+  return `<li data-open="${esc(x.id)}"><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)}<span class="pc">${x.s}→${x.t}%</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}${x.full100?' <span title="เวลาจริง">⏱</span>':''}</div><div class="note">${sub} · ${esc(x.place||'')}</div>${pr}</div><div class="rt"><div class="c">${baht(x.c)}</div><span class="pill st-${k}">${l}</span></div></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
 }
 /* ---------- render: summary ---------- */
 function realLine(id,list){const r=realFor(id,list),pc=r.n?Math.round(r.withOdo/r.n*100):0,cls=pc>=90?'g':pc>=50?'y':'n';
@@ -465,7 +487,7 @@ $('ov').addEventListener('input',e=>{const k=e.target.dataset.ef;if(k&&ED)ED.o[k
 $('ov').addEventListener('change',async e=>{if(e.target.id==='e_file'&&e.target.files[0]&&ED){try{ED.img=await resize(e.target.files[0]);ED.imgChanged=true;drawEdit()}catch(x){sync('อ่านรูปไม่ได้')}}});
 $('ov').addEventListener('click',async e=>{
  if(e.target===$('ov')||e.target.closest('[data-close]')){closeOv();return}
- const pk=e.target.closest('[data-pick]');if(pk){const [k,id]=pk.dataset.pick.split(':');if(k==='car')switchCar(id);else L.placeId=id;closeOv();render();return}
+ const pk=e.target.closest('[data-pick]');if(pk){const [k,id]=pk.dataset.pick.split(':');if(k==='car'){switchCar(id);cardMode='auto'}else{L.placeId=id;toCalc()}closeOv();render();return}
  const t=e.target.closest('button');if(!t)return;
  if(t.dataset.et){ED.o.type=t.dataset.et;drawEdit();return}
  if(t.id==='e_cancel'||t.id==='d_no'){closeOv();return}
@@ -473,6 +495,7 @@ $('ov').addEventListener('click',async e=>{
  if(t.id==='g_yes'){closeOv();doGo(pendOdo);return}
  if(t.id==='f_save'){saveFull(false);return}
  if(t.id==='f_clear'){saveFull(true);return}
+ if(t.id==='f_del'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}const x=FULL;closeOv();FULL=null;if(x){const y=new Date(x.st).getFullYear();H[y]=(H[y]||[]).filter(h=>h.id!==x.id);histOp(y,h=>h.filter(z=>z.id!==x.id))}return}
  if(t.id==='e_ok'){const o=ED.o;if(!String(o.name||'').trim()){$('e_name').focus();return}
   for(const k of ['cap','ac','dc','rng','price','kw','volt'])if(k in o&&o[k]!=='')o[k]=num(o[k],'');
   const listKey=ED.kind==='car'?'cars':'places',list=structuredClone(M[listKey]),i=list.findIndex(x=>x.id===o.id);
@@ -486,10 +509,10 @@ $('ov').addEventListener('click',async e=>{
 let FULL=null;
 function openFull(id){const x=allHist().find(h=>h.id===id);if(!x)return;ED=null;FULL=x;
  const v=x.full100?hm(new Date(x.full100)):'';
- $('sheet').innerHTML=`<h3>เวลาเต็ม 100%</h3><p class="note" style="font-size:15px;margin:0 0 12px">${esc(x.car)} · เริ่ม ${hm(new Date(x.st))} (${thDate(new Date(x.st))}) จาก ${x.s}% · ดูเวลาที่ชาร์จถึง 100% จากแอป GAC</p>
- <div class="fld"><label for="f_tm">เวลาเต็ม 100%</label><input id="f_tm" type="time" value="${v}"></div>
+ $('sheet').innerHTML=`<h3>${esc(x.car)} · ${x.s}→${x.t}%</h3><p class="note" style="font-size:15px;margin:0 0 12px">${thDay(new Date(x.st))} · ${hm(new Date(x.st))}–${hm(new Date(x.en))} · ${esc(x.place||'')} · ${esc(x.n)}<br>${baht(x.c)} · ${esc(x.kwh)} kWh${x.odo?' · ไมล์ '+Number(x.odo).toLocaleString():''}</p>
+ <div class="fld"><label for="f_tm">⏱ เวลาเต็ม 100% (จากแอป GAC)</label><input id="f_tm" type="time" value="${v}"></div>
  <p class="note" style="margin:-4px 0 12px">ไม่บังคับ · แอปจะใช้รอบที่ใส่เวลาจริงไปปรับเวลาประมาณรอบหน้าของรถ + ที่ชาร์จ + หัวชาร์จเดียวกันให้แม่นขึ้น</p>
- <div class="acts3"><button class="sbtn" id="e_cancel">ยกเลิก</button><button class="pbtn" id="f_save">บันทึก</button></div>${x.full100?'<button class="del" id="f_clear">ลบเวลาที่ใส่ไว้</button>':''}`;$('ov').hidden=false}
+ <div class="acts3"><button class="sbtn" id="e_cancel">ยกเลิก</button><button class="pbtn" id="f_save">บันทึก</button></div>${x.full100?'<button class="del" id="f_clear" style="color:var(--mut)">ลบเวลาที่ใส่ไว้</button>':''}<button class="del" id="f_del">ลบรอบชาร์จนี้</button>`;$('ov').hidden=false}
 async function saveFull(clear){const x=FULL;if(!x)return;let ms=null;
  if(!clear){const v=$('f_tm').value;if(!v){$('f_tm').focus();return}const [hh,mm]=v.split(':').map(Number);const d=new Date(x.st);d.setHours(hh,mm,0,0);if(d.getTime()<=x.st)d.setDate(d.getDate()+1);ms=d.getTime()}
  const y=new Date(x.st).getFullYear();closeOv();FULL=null;
@@ -508,21 +531,22 @@ async function histOp(year,fn){const r=R_('_h_'+year);sync('กำลังบ�
 document.addEventListener('click',e=>{
  if(e.target.closest('#ov'))return;
  const ed=e.target.closest('[data-edit]');if(ed){const [k,id]=ed.dataset.edit.split(':');openEdit(k,id);return}
- const cc=e.target.closest('[data-car]');if(cc){switchCar(cc.dataset.car);render();return}
+ const cc=e.target.closest('[data-car]');if(cc){switchCar(cc.dataset.car);cardMode='auto';render();return}
  const pl=e.target.closest('[data-pl]');if(pl){L.placeId=pl.dataset.pl;render();return}
  const rg=e.target.closest('[data-rg]');if(rg){L.rg=rg.dataset.rg;if(L.rg==='custom'&&!L.from){const n=new Date();L.from=dtl(new Date(n.getFullYear(),n.getMonth(),1));L.to=dtl(n)}render();return}
  const fc=e.target.closest('[data-fc]');if(fc){L.fcar=fc.dataset.fc;render();return}
- const t=e.target.closest('.tile');if(t){L.preset=t.dataset.k;render();return}
- const d=e.target.closest('[data-d]');if(d){const [id,v]=d.dataset.d.split(':');const el=$(id);let x=num(L[id],0)+ +v;if(el.type==='range')x=Math.max(+el.min,Math.min(+el.max,x));L[id]=Math.max(0,x);render();return}
- const q=e.target.closest('[data-q]');if(q){L.tm=hm(new Date(Date.now()+ +q.dataset.q*6e4));L.timeMode='start';render();return}
- const fl=e.target.closest('[data-full]');if(fl){openFull(fl.dataset.full);return}
+ const t=e.target.closest('.tile');if(t){L.preset=t.dataset.k;toCalc();render();return}
+ const d=e.target.closest('[data-d]');if(d){toCalc();const [id,v]=d.dataset.d.split(':');const el=$(id);let x=num(L[id],0)+ +v;if(el.type==='range')x=Math.max(+el.min,Math.min(+el.max,x));L[id]=Math.max(0,x);render();return}
+ const q=e.target.closest('[data-q]');if(q){toCalc();L.tm=hm(new Date(Date.now()+ +q.dataset.q*6e4));L.timeMode='start';render();return}
+ const op=e.target.closest('[data-open]');if(op){openFull(op.dataset.open);return}
  const dl=e.target.closest('[data-del]');if(dl){if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent='ลบ?';dl.style.color='#c62828';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.ok;dl.textContent='×';dl.style.color=''}},2500);return}
   const id=dl.dataset.del,x=allHist().find(h=>h.id===id);if(x){const y=new Date(x.st).getFullYear();H[y]=(H[y]||[]).filter(h=>h.id!==id);histOp(y,h=>h.filter(z=>z.id!==id))}return}
 });
 document.addEventListener('change',e=>{const rf=e.target.dataset?.rf;if(rf){L[rf]=e.target.value;render()}});
-for(const id of ['sPct','sKm','tPct','tm','odo'])$(id).addEventListener('input',()=>{L[id]=$(id).value;render()});
-$('modeBtn').onclick=()=>{L.startMode=L.startMode==='pct'?'km':'pct';render()};
-$('tStart').onclick=()=>{L.timeMode='start';render()};$('tEnd').onclick=()=>{L.timeMode='end';render()};
+for(const id of ['sPct','sKm','tPct','tm','odo'])$(id).addEventListener('input',()=>{if(id!=='odo')toCalc();L[id]=$(id).value;render()});
+$('cardBtn').onclick=()=>{cardMode=cardMode==='auto'?'calc':'auto';render()};
+$('modeBtn').onclick=()=>{toCalc();L.startMode=L.startMode==='pct'?'km':'pct';render()};
+$('tStart').onclick=()=>{toCalc();L.timeMode='start';render()};$('tEnd').onclick=()=>{toCalc();L.timeMode='end';render()};
 $('goBtn').onclick=()=>{R=calc();const lo=lastOdo(R.c.id),ov=parseInt(L.odo,10),odo=(isFinite(ov)&&ov>0&&!(lo&&ov===lo.v))?ov:null;
  if(odo&&lo&&odo<lo.v)return askGo(`เลขไมล์ ${odo.toLocaleString()} น้อยกว่ารอบก่อน (${lo.v.toLocaleString()})`,'กรอกผิดหรือเปล่า? ถ้าถูกต้องกดบันทึกต่อได้',odo);
  if(odo&&lo&&odo-lo.v>1000)return askGo(`ไมล์เพิ่มขึ้น ${(odo-lo.v).toLocaleString()} km จากรอบก่อน`,'มากกว่าปกติ ตรวจเลขอีกครั้ง หรืออาจมีรอบชาร์จที่ไม่ได้บันทึก',odo);
@@ -530,7 +554,7 @@ $('goBtn').onclick=()=>{R=calc();const lo=lastOdo(R.c.id),ov=parseInt(L.odo,10),
 function askGo(t,sub,odo){ED=null;$('sheet').innerHTML=`<div style="text-align:center"><h3>${esc(t)}</h3><p class="note" style="font-size:15px;margin:0 0 18px">${esc(sub)}</p><div class="acts3"><button class="sbtn" id="e_cancel">แก้เลขไมล์</button><button class="pbtn" id="g_yes">บันทึกต่อ</button></div></div>`;$('ov').hidden=false;pendOdo=odo}
 let pendOdo=null;
 function doGo(odo){R=calc();const e={odo,created:Date.now(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,placeId:R.p.id,place:R.p.name,kind:R.p.type==='dc'?'DC':'AC',price:num(R.p.price,0),s:Math.round(R.s),t:Math.round(R.t),n:R.desc,st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),km:Math.round(R.km),c:Math.round(R.cost*100)/100,p100:Math.round(R.m100*10)/10,f:R.CAL.f};
- const y=R.st.getFullYear();H[y]=[e,...(H[y]||[])];location.hash='history';histOp(y,h=>[e,...h.filter(x=>x.id!==e.id)]);L.byCar=L.byCar||{};delete L.byCar[R.c.id];if(odo)L.odo=String(odo)}
+ const y=R.st.getFullYear();H[y]=[e,...(H[y]||[])];cardMode='auto';window.scrollTo({top:0,behavior:'smooth'});histOp(y,h=>[e,...h.filter(x=>x.id!==e.id)]);L.byCar=L.byCar||{};delete L.byCar[R.c.id];if(odo)L.odo=String(odo)}
 setInterval(()=>{renderHist();renderCharge()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 const PAGES=['charge','history','sum','car'];
