@@ -227,6 +227,7 @@ input[type=range]{min-height:0;padding:0;border:0;background:transparent;accent-
   <div class="grid2" id="plGrid"></div>
   <h2 class="sec">ตั้งค่า</h2>
   <section class="card">
+    <p class="note" style="margin:0 0 10px">JP EV v1.0.2 · <a href="/evcc/v1.0.1/" style="color:var(--mut)">เวอร์ชันก่อน (1.0.1)</a></p>
     <div class="row2"><button class="sbtn" id="pinBtn">เปลี่ยนรหัส</button><button class="sbtn" id="outBtn" style="color:#c62828">ออกจากระบบ</button></div>
   </section>
 </main>
@@ -318,13 +319,17 @@ function calc(){
  let s=L.startMode==='pct'?num(L.sPct,0):num(L.sKm,0)/rng*100;
  s=Math.max(0,Math.min(100,s));const t=Math.max(0,Math.min(100,num(L.tPct,90)));
  const pb=ac*eff,lo=Math.max(0,Math.min(t,taper)-s),hi=Math.max(0,t-Math.max(s,taper));
- const kB=cap*(lo+hi)/100,mins=pb>0?(cap*lo/100/pb+cap*hi/100/(pb*slow))*60:0,grid=kB/eff;
+ const mm_=(a,b)=>{const l=Math.max(0,Math.min(b,taper)-a),h=Math.max(0,b-Math.max(a,taper));return pb>0?(cap*l/100/pb+cap*h/100/(pb*slow))*60:0};
+ const CAL=calib(c.id,p.id,desc),raw=mm_(s,t),m100=mm_(s,100);
+ const kB=cap*(lo+hi)/100,mins=raw*CAL.f,grid=kB/eff;
  const [hh,mm]=(L.tm||'19:00').split(':').map(Number);
  const base=new Date();base.setSeconds(0,0);base.setHours(hh,mm);let st,en;
  if(L.timeMode==='start'){st=base;if(Date.now()-st>12*36e5)st=new Date(st.getTime()+864e5);en=new Date(st.getTime()+mins*6e4)}
  else{en=base;if(en<new Date())en=new Date(en.getTime()+864e5);st=new Date(en.getTime()-mins*6e4)}
- return {c,p,V,src,ac,lim,amps,eff,s,t,mins,grid,cost:grid*num(p.price,4),st,en,km:kB/cap*rng,capped:src>lim,desc,taper};
+ return {c,p,V,src,ac,lim,amps,eff,s,t,mins,grid,cost:grid*num(p.price,4),st,en,km:kB/cap*rng,capped:src>lim,desc,taper,m100,CAL};
 }
+function calib(carId,placeId,desc){const fs=allHist().filter(x=>x.carId===carId&&x.placeId===placeId&&x.n===desc&&x.full100&&x.p100>0).slice(0,5).map(x=>((x.full100-x.st)/6e4)/x.p100).filter(f=>f>.4&&f<2.5);
+ if(!fs.length)return{f:1,n:0};return{f:fs.reduce((a,b)=>a+b,0)/fs.length,n:fs.length}}
 const status=x=>{const n=Date.now();if(!x.st||n>=x.en)return['done','ชาร์จเสร็จแล้ว'];if(n<x.st)return['wait','รอชาร์จ'];return['run','กำลังชาร์จ']};
 /* ---------- render: charge ---------- */
 let R;
@@ -343,7 +348,7 @@ function renderCharge(){
  R=calc();const V=R.V;
  if(R.p.type==='dc'){$('chgTitle').textContent='1 · ชาร์จเร็ว DC';$('tiles').innerHTML=''}
  else{$('chgTitle').textContent='1 · หัวชาร์จ AC';$('tiles').innerHTML=PRESETS.map(p=>`<button class="tile" data-k="${p.k}" aria-pressed="${L.preset===p.k}"><b>${p.a}A</b><span>${p.n}<br>≈ ${(p.a*V/1000).toFixed(1)} kW</span></button>`).join('')}
- $('pwrInfo').innerHTML=(R.p.type==='dc'?`<b>${esc(R.p.name)}: หัวชาร์จ ${num(R.p.kw,0)} kW</b>`:`<b>${R.amps}A × ${R.V}V = ${R.src.toFixed(2)} kW</b> <span>(ไฟ${esc(R.p.name)})</span>`)+(R.capped?`<br>${esc(R.c.name)} รับ${R.p.type==='dc'?' DC':''}ได้สูงสุด ${R.lim} kW → ใช้ <b>${R.lim} kW</b>`:'')+`<br>เข้าแบตจริง ≈ ${(R.ac*R.eff).toFixed(1)} kW · ช้าลงหลัง ${R.taper}% · ค่าไฟ ฿${num(R.p.price,0)}/หน่วย`;
+ $('pwrInfo').innerHTML=(R.p.type==='dc'?`<b>${esc(R.p.name)}: หัวชาร์จ ${num(R.p.kw,0)} kW</b>`:`<b>${R.amps}A × ${R.V}V = ${R.src.toFixed(2)} kW</b> <span>(ไฟ${esc(R.p.name)})</span>`)+(R.capped?`<br>${esc(R.c.name)} รับ${R.p.type==='dc'?' DC':''}ได้สูงสุด ${R.lim} kW → ใช้ <b>${R.lim} kW</b>`:'')+`<br>เข้าแบตจริง ≈ ${(R.ac*R.eff).toFixed(1)} kW · ช้าลงหลัง ${R.taper}% · ค่าไฟ ฿${num(R.p.price,0)}/หน่วย`+(R.CAL.n?`<br>⏱ ปรับจากเวลาเต็ม 100% จริง ${R.CAL.n} รอบ (${R.CAL.f>=1?'ช้ากว่า':'เร็วกว่า'}สูตร ${Math.abs(Math.round((R.CAL.f-1)*100))}%)`:'');
  const show=L.timeMode==='start'?R.en:R.st,rf=L.timeMode==='start'?R.st:new Date();
  const dd=Math.round((new Date(show).setHours(0,0,0,0)-new Date(rf).setHours(0,0,0,0))/864e5);
  $('hLabel').textContent=L.timeMode==='start'?'ชาร์จเสร็จเวลา':'ต้องเริ่มชาร์จเวลา';
@@ -398,7 +403,7 @@ function renderHist(){
  $('hist').innerHTML=h.length?h.map(x=>{const [k,l]=status(x);
   const sub=k==='wait'?`เริ่ม ${hm(new Date(x.st))} · เสร็จ ${hm(new Date(x.en))}`:k==='run'?`เหลือ ${dur((x.en-n)/6e4)} · เสร็จ ${hm(new Date(x.en))}`:`${thDate(new Date(x.st))} · ${hm(new Date(x.st))}–${hm(new Date(x.en))}`;
   const pr=k==='run'?`<div class="prog"><i style="width:${Math.round((n-x.st)/(x.en-x.st)*100)}%"></i></div>`:'';
-  return `<li><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)} ${x.s}→${x.t}%<span class="pill st-${k}">${l}</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}</div><div class="note">${sub}<br>${esc(x.place||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh${x.odo?' · ไมล์ '+Number(x.odo).toLocaleString():''}</div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-del="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
+  return `<li><div class="ic">${IMG[x.carId]?`<img src="${esc(IMG[x.carId])}" alt="">`:(k==='done'?'✓':'⚡')}</div><div><div class="p">${esc(x.car)} ${x.s}→${x.t}%<span class="pill st-${k}">${l}</span>${x.kind==='DC'?'<span class="pill dc">DC</span>':''}</div><div class="note">${sub}<br>${esc(x.place||'')} · ${esc(x.n)} · ${esc(x.kwh)} kWh${x.odo?' · ไมล์ '+Number(x.odo).toLocaleString():''}<br><button class="lnk" data-full="${esc(x.id)}" style="margin-top:4px">⏱ ${x.full100?'เต็ม 100% '+hm(new Date(x.full100))+' (เวลาจริง)':'ใส่เวลาเต็ม 100%'}</button></div>${pr}</div><div class="c">${baht(x.c)}</div><button class="x" data-del="${esc(x.id)}" aria-label="ลบ">×</button></li>`}).join(''):'<li class="empty">ไม่มีรอบชาร์จในช่วงนี้</li>';
 }
 /* ---------- render: summary ---------- */
 function realLine(id,list){const r=realFor(id,list),pc=r.n?Math.round(r.withOdo/r.n*100):0,cls=pc>=90?'g':pc>=50?'y':'n';
@@ -466,6 +471,8 @@ $('ov').addEventListener('click',async e=>{
  if(t.id==='e_cancel'||t.id==='d_no'){closeOv();return}
  if(t.id==='d_yes'){closeOv();logout();return}
  if(t.id==='g_yes'){closeOv();doGo(pendOdo);return}
+ if(t.id==='f_save'){saveFull(false);return}
+ if(t.id==='f_clear'){saveFull(true);return}
  if(t.id==='e_ok'){const o=ED.o;if(!String(o.name||'').trim()){$('e_name').focus();return}
   for(const k of ['cap','ac','dc','rng','price','kw','volt'])if(k in o&&o[k]!=='')o[k]=num(o[k],'');
   const listKey=ED.kind==='car'?'cars':'places',list=structuredClone(M[listKey]),i=list.findIndex(x=>x.id===o.id);
@@ -476,6 +483,20 @@ $('ov').addEventListener('click',async e=>{
  if(t.id==='e_del'){if(!t.dataset.ok){t.dataset.ok=1;t.textContent='กดอีกครั้งเพื่อยืนยันการลบ';return}
   const listKey=ED.kind==='car'?'cars':'places',list=M[listKey].map(x=>x.id===ED.o.id?{...x,arch:true}:x);closeOv();await saveMain({[listKey]:list})}
 });
+let FULL=null;
+function openFull(id){const x=allHist().find(h=>h.id===id);if(!x)return;ED=null;FULL=x;
+ const v=x.full100?hm(new Date(x.full100)):'';
+ $('sheet').innerHTML=`<h3>เวลาเต็ม 100%</h3><p class="note" style="font-size:15px;margin:0 0 12px">${esc(x.car)} · เริ่ม ${hm(new Date(x.st))} (${thDate(new Date(x.st))}) จาก ${x.s}% · ดูเวลาที่ชาร์จถึง 100% จากแอป GAC</p>
+ <div class="fld"><label for="f_tm">เวลาเต็ม 100%</label><input id="f_tm" type="time" value="${v}"></div>
+ <p class="note" style="margin:-4px 0 12px">ไม่บังคับ · แอปจะใช้รอบที่ใส่เวลาจริงไปปรับเวลาประมาณรอบหน้าของรถ + ที่ชาร์จ + หัวชาร์จเดียวกันให้แม่นขึ้น</p>
+ <div class="acts3"><button class="sbtn" id="e_cancel">ยกเลิก</button><button class="pbtn" id="f_save">บันทึก</button></div>${x.full100?'<button class="del" id="f_clear">ลบเวลาที่ใส่ไว้</button>':''}`;$('ov').hidden=false}
+async function saveFull(clear){const x=FULL;if(!x)return;let ms=null;
+ if(!clear){const v=$('f_tm').value;if(!v){$('f_tm').focus();return}const [hh,mm]=v.split(':').map(Number);const d=new Date(x.st);d.setHours(hh,mm,0,0);if(d.getTime()<=x.st)d.setDate(d.getDate()+1);ms=d.getTime()}
+ const y=new Date(x.st).getFullYear();closeOv();FULL=null;
+ const upd=h=>h.map(z=>{if(z.id!==x.id)return z;const n={...z};const eo=z.enEst??z.en;
+  if(ms){n.full100=ms;n.enEst=eo;if(z.t>=100)n.en=ms;else if(z.p100>0){const raw=(eo-z.st)/(z.f||1);n.en=Math.round(z.st+raw*((ms-z.st)/6e4/z.p100))}}
+  else{delete n.full100;n.en=eo;delete n.enEst}return n});
+ H[y]=upd(H[y]||[]);histOp(y,upd)}
 function confirmOut(){ED=null;$('sheet').innerHTML=`<div style="text-align:center"><h3>ออกจากระบบ?</h3><p class="note" style="font-size:15px;margin:0 0 18px">ครั้งหน้าที่เปิดเครื่องนี้ต้องใส่รหัส 6 หลักอีกครั้ง ข้อมูลไม่หาย</p><div class="acts3"><button class="sbtn" id="d_no">ยกเลิก</button><button class="pbtn" id="d_yes" style="background:#c62828">ออกจากระบบ</button></div></div>`;$('ov').hidden=false}
 /* ---------- writes ---------- */
 async function saveMain(p){Object.assign(M,p);render();if(!mainRef)return;sync('กำลังบันทึก…');try{await updateDoc(mainRef,p);sync('ซิงก์แล้ว ✓ '+hm(new Date()))}catch(e){sync('บันทึกไม่ได้ ('+(e.code||e.message)+')')}}
@@ -494,6 +515,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('.tile');if(t){L.preset=t.dataset.k;render();return}
  const d=e.target.closest('[data-d]');if(d){const [id,v]=d.dataset.d.split(':');const el=$(id);let x=num(L[id],0)+ +v;if(el.type==='range')x=Math.max(+el.min,Math.min(+el.max,x));L[id]=Math.max(0,x);render();return}
  const q=e.target.closest('[data-q]');if(q){L.tm=hm(new Date(Date.now()+ +q.dataset.q*6e4));L.timeMode='start';render();return}
+ const fl=e.target.closest('[data-full]');if(fl){openFull(fl.dataset.full);return}
  const dl=e.target.closest('[data-del]');if(dl){if(!dl.dataset.ok){dl.dataset.ok=1;dl.textContent='ลบ?';dl.style.color='#c62828';setTimeout(()=>{if(dl.isConnected){delete dl.dataset.ok;dl.textContent='×';dl.style.color=''}},2500);return}
   const id=dl.dataset.del,x=allHist().find(h=>h.id===id);if(x){const y=new Date(x.st).getFullYear();H[y]=(H[y]||[]).filter(h=>h.id!==id);histOp(y,h=>h.filter(z=>z.id!==id))}return}
 });
@@ -507,7 +529,7 @@ $('goBtn').onclick=()=>{R=calc();const lo=lastOdo(R.c.id),ov=parseInt(L.odo,10),
  doGo(odo)};
 function askGo(t,sub,odo){ED=null;$('sheet').innerHTML=`<div style="text-align:center"><h3>${esc(t)}</h3><p class="note" style="font-size:15px;margin:0 0 18px">${esc(sub)}</p><div class="acts3"><button class="sbtn" id="e_cancel">แก้เลขไมล์</button><button class="pbtn" id="g_yes">บันทึกต่อ</button></div></div>`;$('ov').hidden=false;pendOdo=odo}
 let pendOdo=null;
-function doGo(odo){R=calc();const e={odo,created:Date.now(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,placeId:R.p.id,place:R.p.name,kind:R.p.type==='dc'?'DC':'AC',price:num(R.p.price,0),s:Math.round(R.s),t:Math.round(R.t),n:R.desc,st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),km:Math.round(R.km),c:Math.round(R.cost*100)/100};
+function doGo(odo){R=calc();const e={odo,created:Date.now(),id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),carId:R.c.id,car:R.c.name,placeId:R.p.id,place:R.p.name,kind:R.p.type==='dc'?'DC':'AC',price:num(R.p.price,0),s:Math.round(R.s),t:Math.round(R.t),n:R.desc,st:R.st.getTime(),en:R.en.getTime(),kwh:R.grid.toFixed(1),km:Math.round(R.km),c:Math.round(R.cost*100)/100,p100:Math.round(R.m100*10)/10,f:R.CAL.f};
  const y=R.st.getFullYear();H[y]=[e,...(H[y]||[])];location.hash='history';histOp(y,h=>[e,...h.filter(x=>x.id!==e.id)]);L.byCar=L.byCar||{};delete L.byCar[R.c.id];if(odo)L.odo=String(odo)}
 setInterval(()=>{renderHist();renderCharge()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
