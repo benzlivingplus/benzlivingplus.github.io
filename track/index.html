@@ -150,6 +150,7 @@ details.in summary{cursor:pointer;min-height:40px;display:flex;align-items:cente
 @media(min-width:600px){.mbox{border-radius:18px;padding:20px}}
 .mact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:420px){.two{grid-template-columns:1fr}}
 .cks{display:flex;flex-wrap:wrap;gap:6px}.ck{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;font-weight:500;cursor:pointer}.ck input{min-height:0;width:18px;height:18px;margin:0;accent-color:var(--red)}
+.dt{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:8px}.dt .btn{min-height:46px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--card);padding:10px 18px;border-radius:12px;font-size:14px;max-width:90vw}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -209,6 +210,15 @@ const dur=(a,b)=>{const m=Math.max(0,(new Date(b)-new Date(a))/6e4),d=Math.floor
 const localInput=d=>{d=d?new Date(d):new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const localDay=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const fromInput=v=>v?new Date(v).toISOString():nowISO();
+/* ช่องวันที่/เวลาแบบ วว/ดด/ปปปป (พ.ศ.) + ชม:นาที 24 ชม. — ไม่ขึ้นกับภาษาของเบราว์เซอร์ */
+const dmy=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()+543}`;
+const hm=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const dtIn=(name,iso)=>{const d=iso?new Date(iso):new Date();return`<div class="dt"><input name="${name}_d" class="mk" data-mk="d" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" value="${dmy(d)}" required aria-label="วันที่ (วัน/เดือน/ปี พ.ศ.)"><input name="${name}_t" class="mk" data-mk="t" inputmode="numeric" maxlength="5" placeholder="ชม:นาที" value="${hm(d)}" required aria-label="เวลา"><button type="button" class="btn sm" data-now="${name}">ตอนนี้</button></div>`};
+const dayIn=(name,ymd)=>`<input name="${name}_d" class="mk" data-mk="d" inputmode="numeric" maxlength="10" placeholder="วว/ดด/ปปปป" value="${ymd?dmy(new Date(ymd+'T12:00')):''}">`;
+function parseDay(v,label){const m=String(v||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);if(!m)throw new Error(`${label}: ใส่เป็น วว/ดด/ปปปป เช่น 07/12/2569`);let[,d,mo,y]=m.map(Number);if(y>2400)y-=543;const dt=new Date(y,mo-1,d);if(dt.getDate()!==d||dt.getMonth()!==mo-1)throw new Error(`${label}: ไม่มีวันที่นี้`);return dt}
+function readDT(f,name){const dt=parseDay(f[name+'_d'],'วันที่');const t=String(f[name+'_t']||'').trim().match(/^(\d{1,2}):?(\d{2})$/);if(!t||+t[1]>23||+t[2]>59)throw new Error('เวลา: ใส่เป็น ชม:นาที เช่น 14:30');dt.setHours(+t[1],+t[2],0,0);return dt.toISOString()}
+function readDay(f,name){const v=String(f[name+'_d']||'').trim();return v?localDay(parseDay(v,'กำหนดเสร็จ')):''}
+document.addEventListener('input',e=>{const i=e.target;if(!i.classList?.contains('mk'))return;const dg=i.value.replace(/\D/g,'');i.value=i.dataset.mk==='t'?(dg.length>2?dg.slice(0,2)+':'+dg.slice(2,4):dg):[dg.slice(0,2),dg.slice(2,4),dg.slice(4,8)].filter(Boolean).join('/')});
 const dueEnd=s=>s?new Date(s+'T23:59:59'):null;
 const byAt=(a,b)=>a.at<b.at?-1:a.at>b.at?1:0;
 const toast=msg=>{const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
@@ -443,20 +453,20 @@ function jobForm(j){const edit=!!j,A=isAdmin(),types=myTypes();if(!types.length)
   <label>ชื่องาน<input name="title" required value="${esc(j.title)}" placeholder="เช่น สินเชื่อบ้าน คุณสมชาย" ${edit?'':'autofocus'}></label>
   <div class="two"><label>ลูกค้า<input name="client" value="${esc(j.client)}"></label><label>เบอร์โทร<input name="phone" type="tel" value="${esc(j.phone)}"></label></div>
   <label>ทรัพย์ / รายละเอียด<input name="property" value="${esc(j.property)}"></label>
-  <div class="two">${A?`<label>มูลค่างาน (บาท)<input name="deal" type="number" min="0" inputmode="decimal" value="${esc(edit?F(j).deal||'':'')}"></label>`:''}<label>กำหนดเสร็จ<input name="due" type="date" value="${esc(j.due)}"></label></div>
-  ${edit?'':`<label>ขั้นตอนแรก<input name="step" value="รับเรื่อง" required></label><label>วันเวลา<input name="at" type="datetime-local" value="${localInput()}"></label><label>รายละเอียด<textarea name="note" placeholder="รายละเอียดที่ได้จากลูกค้า"></textarea></label>`}`,
-  async f=>{if(edit){Object.assign(j,{title:f.title,client:f.client,phone:f.phone,property:f.property,due:f.due});if(A)F(j).deal=+f.deal||0;addLog(j,nowISO(),'sys','แก้ไขข้อมูลงาน');touch(j,nowISO());await persist(j,true,'บันทึกแล้ว')}
-    else{const nj=newJob(f,fromInput(f.at));await store.saveJob(nj);if(A)await store.saveFin(F(nj));toast('สร้างงานแล้ว');openSheet(nj.id)}},edit?'บันทึก':'สร้างงาน')}
+  <div class="two">${A?`<label>มูลค่างาน (บาท)<input name="deal" type="number" min="0" inputmode="decimal" value="${esc(edit?F(j).deal||'':'')}"></label>`:''}<label>กำหนดเสร็จ (ไม่บังคับ)${dayIn("due",j.due)}</label></div>
+  ${edit?'':`<label>ขั้นตอนแรก<input name="step" value="รับเรื่อง" required></label><label>วันเวลา${dtIn("at",null)}</label><label>รายละเอียด<textarea name="note" placeholder="รายละเอียดที่ได้จากลูกค้า"></textarea></label>`}`,
+  async f=>{if(edit){Object.assign(j,{title:f.title,client:f.client,phone:f.phone,property:f.property,due:readDay(f,'due')});if(A)F(j).deal=+f.deal||0;addLog(j,nowISO(),'sys','แก้ไขข้อมูลงาน');touch(j,nowISO());await persist(j,true,'บันทึกแล้ว')}
+    else{const nj=newJob({...f,due:readDay(f,'due')},readDT(f,"at"));await store.saveJob(nj);if(A)await store.saveFin(F(nj));toast('สร้างงานแล้ว');openSheet(nj.id)}},edit?'บันทึก':'สร้างงาน')}
 
 function stepForm(j,s){const edit=!!s;s=s||{name:'',at:'',note:''};
   openModal(`<h3>${edit?'แก้ไขขั้นตอน':'เพิ่มขั้นตอน'} <span class="small mute" style="font-weight:400">${edit?'':`(${j.steps.length+1}/${MAX_STEPS})`}</span></h3>
   <label>ชื่อขั้นตอน<input name="name" id="stepName" required maxlength="80" value="${esc(s.name)}" placeholder="พิมพ์ชื่อเอง หรือกดเลือกด้านล่าง" ${edit?'':'autofocus'}></label>${edit?'':sugChips(j)}
-  <label>วันเวลา<input name="at" type="datetime-local" required value="${localInput(s.at||undefined)}"></label>
+  <label>วันเวลา${dtIn("at",s.at||undefined)}</label>
   <label>รายละเอียด<textarea name="note" placeholder="เกิดอะไรขึ้น ได้ผลอย่างไร">${esc(s.note)}</textarea></label>
   ${!edit&&docsOn()?'<label>แนบไฟล์ (ถ้ามี)<input type="file" id="stFiles" accept="application/pdf,image/jpeg,image/png" multiple></label>':''}
   ${!edit&&isAdmin()?`<details class="in"><summary>บันทึกเงินพร้อมกัน (ถ้ามี)</summary><div style="display:grid;gap:10px">${moneyFields(true)}</div></details>`:''}
   ${edit?`<button type="button" class="btn sm dan" data-act="stepDel" data-id="${esc(s.id)}" style="justify-self:start">ลบขั้นตอนนี้</button>`:''}`,
-  async f=>{const at=fromInput(f.at);
+  async f=>{const at=readDT(f,"at");
     if(edit){const changed=[];if(f.name.trim()!==s.name)changed.push('ชื่อ');if(at!==s.at)changed.push('วันเวลา');if(f.note.trim()!==s.note)changed.push('รายละเอียด');if(!f.name.trim())throw new Error('ใส่ชื่อขั้นตอน');
       Object.assign(s,{name:f.name.trim(),at,note:f.note.trim()});j.steps.sort(byAt);if(changed.length)addLog(j,nowISO(),'sys',`แก้ไขขั้นตอน “${s.name}” (${changed.join(', ')})`);touch(j,nowISO());await persist(j,false,'บันทึกแล้ว');return}
     const files=[...($('#stFiles')?.files||[])];checkFiles(files);if(j.steps.length>=MAX_STEPS)throw new Error(`เพิ่มได้ไม่เกิน ${MAX_STEPS} ขั้นตอน`);if(!f.name.trim())throw new Error('ใส่ชื่อขั้นตอน');
@@ -465,6 +475,7 @@ function stepForm(j,s){const edit=!!s;s=s||{name:'',at:'',note:''};
 
 /* ===== ปุ่มทั้งหมด ===== */
 document.addEventListener('click',async e=>{
+  const nw=e.target.closest('[data-now]');if(nw){const d=new Date(),f=nw.closest('form');f.querySelector(`[name="${nw.dataset.now}_d"]`).value=dmy(d);f.querySelector(`[name="${nw.dataset.now}_t"]`).value=hm(d);return}
   const sg=e.target.closest('[data-sug]');if(sg){const i=$('#stepName');if(i){i.value=sg.dataset.sug;i.focus()}return}
   const b=e.target.closest('[data-act]');
   if(!b){const o=e.target.closest('[data-open]');if(o){openSheet(o.dataset.open);return}const ch=e.target.closest('[data-type]');if(ch){ui.type=ch.dataset.type;viewJobs();return}const pr=e.target.closest('[data-per]');if(pr){ui.period=pr.dataset.per;viewReports()}return}
@@ -482,9 +493,9 @@ document.addEventListener('click',async e=>{
   else if(a==='stepAdd')stepForm(j);
   else if(a==='stepEdit')stepForm(j,j.steps.find(s=>s.id===b.dataset.id));
   else if(a==='stepDel'){const s=j.steps.find(x=>x.id===b.dataset.id);ask(`ลบขั้นตอน “${esc(s.name)}”?`,async()=>{j.steps=j.steps.filter(x=>x.id!==s.id);j.docs.forEach(d=>{if(d.step===s.id)d.step=''});addLog(j,nowISO(),'sys',`ลบขั้นตอน “${s.name}”`);touch(j,nowISO());await persist(j,false,'ลบขั้นตอนแล้ว')},'ลบ')}
-  else if(a==='finish')openModal(`<h3>ปิดงาน · สำเร็จ</h3><p class="mute" style="margin:0">เมื่อปิดงานแล้ว งานจะย้ายไปอยู่ในรายการ “สำเร็จ” เปิดกลับมาได้ภายหลัง</p><label>วันเวลาที่จบงาน<input name="at" type="datetime-local" required value="${localInput()}"></label><label>รายละเอียด<textarea name="note" autofocus placeholder="เช่น โอนเรียบร้อย ได้รับค่าคอมแล้ว"></textarea></label>${A?`<details class="in"><summary>บันทึกรายรับพร้อมกัน (ถ้ามี)</summary><div style="display:grid;gap:10px">${moneyFields(true)}</div></details>`:''}`,
-      async f=>{const at=fromInput(f.at);let m=false;if(A&&f.amount&&+f.amount>0){addMoney(j,f.kind,f.desc||'ปิดงาน',f.amount,at);m=true}finish(j,at,f.note.trim());await persist(j,m,'ยินดีด้วย ปิดงานสำเร็จ')},'ปิดงาน');
-  else if(a==='money'&&A)openModal(`<h3>บันทึกรับ-จ่ายเงิน</h3>${moneyFields(false)}<label>วันเวลา<input name="at" type="datetime-local" required value="${localInput()}"></label><p class="small mute" style="margin:0">ต้นทุนตรง = จ่ายเพื่อให้งานนี้เกิด (แบ่งคอม วัสดุ ค่าช่าง) · ค่าใช้จ่ายดำเนินงาน = เดินทาง โฆษณา เอกสาร ภาษี</p>`,async f=>{if(!f.desc.trim())throw new Error('ใส่ชื่อรายการ');addMoney(j,f.kind,f.desc.trim(),f.amount,fromInput(f.at));await persist(j,true,'บันทึกเงินแล้ว')});
+  else if(a==='finish')openModal(`<h3>ปิดงาน · สำเร็จ</h3><p class="mute" style="margin:0">เมื่อปิดงานแล้ว งานจะย้ายไปอยู่ในรายการ “สำเร็จ” เปิดกลับมาได้ภายหลัง</p><label>วันเวลาที่จบงาน${dtIn("at",null)}</label><label>รายละเอียด<textarea name="note" autofocus placeholder="เช่น โอนเรียบร้อย ได้รับค่าคอมแล้ว"></textarea></label>${A?`<details class="in"><summary>บันทึกรายรับพร้อมกัน (ถ้ามี)</summary><div style="display:grid;gap:10px">${moneyFields(true)}</div></details>`:''}`,
+      async f=>{const at=readDT(f,"at");let m=false;if(A&&f.amount&&+f.amount>0){addMoney(j,f.kind,f.desc||'ปิดงาน',f.amount,at);m=true}finish(j,at,f.note.trim());await persist(j,m,'ยินดีด้วย ปิดงานสำเร็จ')},'ปิดงาน');
+  else if(a==='money'&&A)openModal(`<h3>บันทึกรับ-จ่ายเงิน</h3>${moneyFields(false)}<label>วันเวลา${dtIn("at",null)}</label><p class="small mute" style="margin:0">ต้นทุนตรง = จ่ายเพื่อให้งานนี้เกิด (แบ่งคอม วัสดุ ค่าช่าง) · ค่าใช้จ่ายดำเนินงาน = เดินทาง โฆษณา เอกสาร ภาษี</p>`,async f=>{if(!f.desc.trim())throw new Error('ใส่ชื่อรายการ');addMoney(j,f.kind,f.desc.trim(),f.amount,readDT(f,"at"));await persist(j,true,'บันทึกเงินแล้ว')});
   else if(a==='delMoney'&&A){const fi=F(j),m=fi.money.find(x=>x.id===b.dataset.id);ask(`ลบ “${esc(m.desc)}” ${baht(m.amount)}?`,async()=>{fi.money=fi.money.filter(x=>x.id!==m.id);addLog(fi,nowISO(),'money',`ลบรายการเงิน: ${m.desc} ${baht(m.amount)}`);touch(j,nowISO());await persist(j,true,'ลบแล้ว')},'ลบ')}
   else if(a==='docUp')openModal(`<h3>แนบเอกสาร</h3><label>ไฟล์ PDF, JPG, PNG (ไม่เกิน 10 MB)<input type="file" id="upFiles" accept="application/pdf,image/jpeg,image/png" multiple required></label><label>ผูกกับขั้นตอน<select name="step"><option value="">ไม่ผูก (เอกสารทั่วไป)</option>${[...j.steps].reverse().map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${fShort(s.at)}</option>`).join('')}</select></label>${A?'<label class="ck" style="justify-self:start"><input type="checkbox" name="fin">เอกสารการเงิน (แอดมินเห็นคนเดียว)</label>':''}`,
       async f=>{const files=[...$('#upFiles').files];if(!files.length)throw new Error('เลือกไฟล์ก่อน');const fin=A&&!!f.fin;await uploadFiles(j,files,fin?'':f.step,fin);await persist(j,fin,`แนบ ${files.length} ไฟล์แล้ว`)},'อัปโหลด');
